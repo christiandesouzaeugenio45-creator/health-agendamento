@@ -70,7 +70,9 @@ Para atualizar o app no futuro: abra o site no Netlify → aba **Deploys** → a
 
 **E se a internet do barracão cair?** Com o site já aberto, ele continua mostrando o último que carregou, e agendamentos e clientes salvos sem internet são enviados assim que a conexão voltar. Fotos precisam de internet para salvar.
 
-**Como trocar a senha da equipe?** Pelo próprio app: aba **QR Code → Trocar a senha da equipe**. Digite a senha atual e a nova; os outros celulares são desconectados e entram de novo com a senha nova. Se ninguém lembrar a senha atual: Supabase → Authentication → Users → apague o usuário da equipe e crie de novo com a nova senha (os dados não se perdem).
+**Como mudar a cor do aplicativo?** Aba **Config. → Cor do aplicativo**. O padrão é azul; dá para escolher amarelo, verde, laranja, roxo, petróleo ou qualquer outra cor. A escolha fica salva em cada celular.
+
+**Como trocar a senha da equipe?** Pelo próprio app: aba **Config. → Trocar a senha da equipe**. Digite a senha atual e a nova; os outros celulares são desconectados e entram de novo com a senha nova. Se ninguém lembrar a senha atual: Supabase → Authentication → Users → apague o usuário da equipe e crie de novo com a nova senha (os dados não se perdem).
 
 **As fotos ficam onde?** No próprio banco, já reduzidas (cerca de 100 KB cada), carregadas só quando você abre o agendamento.
 

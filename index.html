@@ -13,9 +13,9 @@
 /* VOICE: direto, de chão de fábrica — leitura rápida com luva na mão
    IDEA: placa de sinalização de barracão / etiqueta de palete
    PICTURE: os cartões de "sai hoje" com o número do pedido enorme, como etiqueta de caixa
-   COLOUR and TYPE: amarelo de segurança, asfalto, vermelho de alerta; Barlow Condensed + Barlow
+   COLOUR and TYPE: cor de destaque escolhida em Configurações (azul por padrão), asfalto, vermelho de alerta; Barlow Condensed + Barlow
    LAYOUT: barra de abas fixa embaixo no celular, conteúdo em coluna única de até 900px */
-:root{color-scheme:light dark;--bg:light-dark(#f2f2ef,#131416);--card:light-dark(#fff,#1d1f22);--ink:light-dark(#17191c,#f1f1ee);--mute:light-dark(#5d6168,#a3a7ad);--line:light-dark(#dcdcd6,#2e3135);--y:#ffc61a;--yink:#1b1d20;--red:#d9362b;--redbg:light-dark(#fdecea,#3a1b19);--ok:light-dark(#1f7a4a,#5fd39a)}
+:root{color-scheme:light dark;--bg:light-dark(#f2f2ef,#131416);--card:light-dark(#fff,#1d1f22);--ink:light-dark(#17191c,#f1f1ee);--mute:light-dark(#5d6168,#a3a7ad);--line:light-dark(#dcdcd6,#2e3135);--y:#1a6dd6;--yon:#fff;--yink:#1b1d20;--red:#d9362b;--redbg:light-dark(#fdecea,#3a1b19);--ok:light-dark(#1f7a4a,#5fd39a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip;padding-bottom:84px}
@@ -25,15 +25,15 @@ header.top h1{font-size:26px;letter-spacing:.02em}
 header.top .stripe{width:34px;height:34px;flex:none;background:repeating-linear-gradient(-45deg,var(--y) 0 7px,var(--yink) 7px 14px);border-radius:4px}
 header.top .sync{margin-left:auto;font-size:13px;color:#c9cbcf;text-align:right}
 main{max-width:900px;margin:0 auto;padding:20px max(4vw,16px)}
-nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:var(--yink);border-top:3px solid var(--y);padding-bottom:env(safe-area-inset-bottom)}
-nav.tabs a{color:#d6d8db;text-decoration:none;text-align:center;padding:10px 4px 12px;font:600 14px Barlow,sans-serif;min-height:58px;display:flex;flex-direction:column;align-items:center;gap:2px}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));background:var(--yink);border-top:3px solid var(--y);padding-bottom:env(safe-area-inset-bottom)}
+nav.tabs a{color:#d6d8db;text-decoration:none;text-align:center;padding:10px 2px 12px;font:600 13px Barlow,sans-serif;min-height:58px;display:flex;flex-direction:column;align-items:center;gap:2px}
 nav.tabs a svg{width:22px;height:22px}
-nav.tabs a.on{color:var(--yink);background:var(--y)}
+nav.tabs a.on{color:var(--yon);background:var(--y)}
 section.view{display:none}section.view.on{display:block}
 .dayhead{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:6px 0 14px}
 .dayhead h2{font-size:clamp(30px,6vw,44px)}
 .dayhead .when{color:var(--mute);font-size:16px}
-.badge{display:inline-block;font:700 14px "Barlow Condensed",sans-serif;padding:2px 10px;border-radius:99px;background:var(--y);color:var(--yink);white-space:nowrap}
+.badge{display:inline-block;font:700 14px "Barlow Condensed",sans-serif;padding:2px 10px;border-radius:99px;background:var(--y);color:var(--yon);white-space:nowrap}
 .badge.red{background:var(--red);color:#fff}.badge.gray{background:var(--line);color:var(--ink)}
 .grid{display:grid;gap:12px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 14px;cursor:pointer;text-align:left;font:inherit;color:inherit;width:100%}
@@ -51,7 +51,7 @@ section.view{display:none}section.view.on{display:block}
 .card.done{opacity:.6}
 .card.cc{border-left:10px solid var(--cc)}
 .cliTag{display:inline-block;padding:3px 10px;border-radius:6px;background:var(--cc);color:var(--ct)}
-.obs{grid-column:1/-1;background:light-dark(#fff4cc,#3a3215);border:1px solid #e0b100;border-radius:6px;padding:6px 10px;font-size:15px;font-weight:500;color:var(--ink)}
+.obs{grid-column:1/-1;background:light-dark(color-mix(in srgb,var(--y) 16%,#fff),color-mix(in srgb,var(--y) 22%,#1d1f22));border:1px solid var(--y);border-radius:6px;padding:6px 10px;font-size:15px;font-weight:500;color:var(--ink)}
 .cliRow{background:var(--card);border:1px solid var(--line);border-left:10px solid var(--cc);border-radius:10px;padding:14px 16px;display:grid;gap:10px}
 .cliRow .hd{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .cliRow .hd h3{font-size:24px}
@@ -63,7 +63,7 @@ section.view{display:none}section.view.on{display:block}
 .empty{background:var(--card);border:2px dashed var(--line);border-radius:10px;padding:18px;color:var(--mute)}
 .sec{margin:28px 0 10px;display:flex;align-items:center;gap:10px}
 .sec h3{font-size:24px}
-.btn{font:600 16px Barlow,sans-serif;min-height:46px;padding:0 18px;border-radius:8px;border:2px solid var(--yink);background:var(--y);color:var(--yink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn{font:600 16px Barlow,sans-serif;min-height:46px;padding:0 18px;border-radius:8px;border:2px solid var(--yink);background:var(--y);color:var(--yon);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px}
 :root:not([data-theme=light]) .btn{border-color:var(--y)}
 .btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
 .btn.danger{background:transparent;color:var(--red);border-color:var(--red)}
@@ -102,12 +102,22 @@ dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;margin:0}d
 #login .stripe{height:16px;background:repeating-linear-gradient(-45deg,var(--y) 0 14px,var(--yink) 14px 28px);border-radius:3px}
 #login input{background:#fff;color:#17191c;border-color:#fff;font-size:20px}
 #login .err{color:#ff8a80;font-size:15px}
-.modo{background:var(--y);color:var(--yink);padding:8px max(4vw,16px);font-size:14px;font-weight:600}
+.modo{background:var(--y);color:var(--yon);padding:8px max(4vw,16px);font-size:14px;font-weight:600}
+.cores{display:flex;flex-wrap:wrap;gap:10px}
+.cores button{display:flex;align-items:center;gap:8px;min-height:48px;padding:0 14px 0 8px;border:2px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:600 16px Barlow,sans-serif;cursor:pointer}
+.cores button span{width:30px;height:30px;border-radius:50%;flex:none}
+.cores button.on{border-color:var(--ink);box-shadow:0 0 0 2px var(--ink) inset}
+.cfg{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;display:grid;gap:14px;margin-bottom:16px}
+.cfg h3{font-size:24px}
 .fotoChip{display:inline-flex;align-items:center;gap:4px}
-@media(min-width:760px){nav.tabs{position:sticky;top:0;bottom:auto;border-top:0;border-bottom:3px solid var(--y)}nav.tabs a{flex-direction:row;justify-content:center;min-height:50px;font-size:16px}body{padding-bottom:20px}.toast{bottom:30px}.modal{align-items:center}.sheet{border-radius:16px}}
+@media(min-width:760px){nav.tabs{position:sticky;top:0;bottom:auto;border-top:0;border-bottom:3px solid var(--y)}nav.tabs a{flex-direction:row;justify-content:center;min-height:50px;font-size:16px;gap:6px}body{padding-bottom:20px}.toast{bottom:30px}.modal{align-items:center}.sheet{border-radius:16px}}
 @media(max-width:600px){form.f{grid-template-columns:minmax(0,1fr)}.qrwrap{grid-template-columns:minmax(0,1fr)}header.top h1{font-size:22px}}
 @media(prefers-reduced-motion:no-preference){.card.late{animation:pulse 2s ease-in-out infinite}@keyframes pulse{50%{box-shadow:0 0 0 4px rgba(217,54,43,.25)}}}
 </style>
+<script>
+/* aplica a cor de destaque salva antes de desenhar a página */
+try{ const c=localStorage.getItem("health-agend-v1-cor"); if(/^#[0-9a-f]{6}$/i.test(c||"")){ const n=parseInt(c.slice(1),16); document.documentElement.style.setProperty("--y",c); document.documentElement.style.setProperty("--yon",((n>>16)*299+((n>>8)&255)*587+(n&255)*114)/1000>150?"#1b1d20":"#fff"); } }catch(e){}
+</script>
 </head>
 <body>
 <div id="login"><form id="loginF" novalidate>
@@ -126,6 +136,7 @@ dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;margin:0}d
   <a href="#todos" data-v="todos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>Todos</a>
   <a href="#clientes" data-v="clientes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-7 7-7s7 3 7 7M16 4a4 4 0 0 1 0 8M22 21c0-3-2-5.5-5-6.5"/></svg>Clientes</a>
   <a href="#qrcode" data-v="qrcode"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3"/></svg>QR Code</a>
+  <a href="#config" data-v="config"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Config.</a>
 </nav>
 <main>
 <section class="view" id="v-inicio">
@@ -188,9 +199,20 @@ dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;margin:0}d
       <button class="btn wide" id="qrSave" type="button">Baixar cartaz para imprimir (PNG)</button>
       <button class="btn ghost wide" id="qrCopy" type="button">Copiar link</button>
       <p class="note">O QR Code abre o aplicativo direto no navegador do celular. Na primeira vez a pessoa digita a senha da equipe; depois o celular lembra.</p>
-      <button class="btn ghost wide" id="sair" type="button">Sair deste aparelho</button>
-      <form id="senhaF" class="grid" style="margin-top:10px;border-top:1px solid var(--line);padding-top:14px" autocomplete="off">
-        <h3 style="margin:0">Trocar a senha da equipe</h3>
+    </div>
+  </div>
+</section>
+
+<section class="view" id="v-config">
+  <div class="dayhead"><h2>Configurações</h2></div>
+  <div class="cfg">
+    <h3>Cor do aplicativo</h3>
+    <p class="hint" style="margin:0">Muda a cor das abas, botões e destaques. Vale só para este aparelho.</p>
+    <div class="cores" id="cores"></div>
+    <div class="sw"><label for="corLivre" style="font-weight:500">Outra cor:</label><input type="color" id="corLivre"></div>
+  </div>
+            <form id="senhaF" class="cfg" autocomplete="off">
+        <h3>Trocar a senha da equipe</h3>
         <div class="fld"><label for="senhaAtual">Senha atual</label><input id="senhaAtual" type="password" autocomplete="current-password" required></div>
         <div class="fld"><label for="senhaNova">Nova senha (mínimo 6 caracteres)</label><input id="senhaNova" type="password" autocomplete="new-password" minlength="6" required></div>
         <div class="fld"><label for="senhaNova2">Repita a nova senha</label><input id="senhaNova2" type="password" autocomplete="new-password" minlength="6" required></div>
@@ -198,7 +220,9 @@ dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;margin:0}d
         <button class="btn wide" id="senhaBtn" type="submit">Trocar senha</button>
         <p class="note" style="margin:0">Os outros celulares serão desconectados e precisarão entrar com a senha nova.</p>
       </form>
-    </div>
+  <div class="cfg" id="cfgSair">
+    <h3>Este aparelho</h3>
+    <button class="btn ghost wide" id="sair" type="button">Sair deste aparelho</button>
   </div>
 </section>
 </main>
@@ -296,7 +320,7 @@ async function saveCliente(nome, patch){
 let ready=false;
 function startLocal(){
   items = lsLoad(); try{ clientes = JSON.parse(localStorage.getItem(LS+"-cli")||"{}"); }catch(e){}
-  $("#modo").hidden=false; $("#sair").hidden=true; $("#senhaF").hidden=true; $("#sync").textContent="Só neste aparelho"; ready=true; render();
+  $("#modo").hidden=false; $("#cfgSair").hidden=true; $("#senhaF").hidden=true; $("#sync").textContent="Só neste aparelho"; ready=true; render();
 }
 async function initStore(){
   if(local){ startLocal(); return; }
@@ -396,7 +420,7 @@ function render(){
     const lst = futuros.filter(i=>i.data===d), isHoje = d===t;
     if(!lst.length && d!==t && d!==tm) return "";
     const vazio = isHoje ? "Nenhum agendamento para hoje." : "Nada agendado para amanhã.";
-    return `<div class="sec" ${n===0?'style="margin-top:4px"':""}><h3${isHoje?' style="background:var(--y);color:var(--yink);padding:2px 10px;border-radius:6px"':""}>${esc(nomeDia(d))} · V ${esc(ddmm(d))}</h3><span class="badge ${isHoje?"":"gray"}">${esc(qtd(lst))}</span></div>
+    return `<div class="sec" ${n===0?'style="margin-top:4px"':""}><h3${isHoje?' style="background:var(--y);color:var(--yon);padding:2px 10px;border-radius:6px"':""}>${esc(nomeDia(d))} · V ${esc(ddmm(d))}</h3><span class="badge ${isHoje?"":"gray"}">${esc(qtd(lst))}</span></div>
       <div class="grid">${lst.length ? lst.map(i=>card(i, isHoje?"big":"")).join("") : `<div class="empty">${vazio}</div>`}</div>`;
   }).join("");
   $("#semDataBox").innerHTML = sem.length ? `<div class="sec"><h3>Sem data definida</h3><span class="badge gray">${sem.length}</span></div><div class="grid">${sem.map(i=>card(i,"")).join("")}</div>` : "";
@@ -587,11 +611,11 @@ $("#seedBtn").onclick = async ()=>{
 const urlIn=$("#qrUrl");
 try{ urlIn.value = localStorage.getItem(LS+"-url") || APP_URL; }catch(e){ urlIn.value = APP_URL; }
 function drawPoster(){
-  const c=$("#poster"), g=c.getContext("2d"), W=c.width, H=c.height, url=urlIn.value.trim();
+  const c=$("#poster"), g=c.getContext("2d"), W=c.width, H=c.height, url=urlIn.value.trim(), acc=corAtual();
   g.fillStyle="#fff"; g.fillRect(0,0,W,H);
   g.fillStyle="#1b1d20"; g.fillRect(0,0,W,330);
-  g.save(); g.beginPath(); g.rect(0,330,W,40); g.clip(); for(let x=-60;x<W+60;x+=60){ g.fillStyle="#ffc61a"; g.beginPath(); g.moveTo(x,330); g.lineTo(x+30,330); g.lineTo(x+70,370); g.lineTo(x+40,370); g.fill(); } g.restore();
-  g.fillStyle="#ffc61a"; g.textAlign="center"; g.textBaseline="middle";
+  g.save(); g.beginPath(); g.rect(0,330,W,40); g.clip(); for(let x=-60;x<W+60;x+=60){ g.fillStyle=acc; g.beginPath(); g.moveTo(x,330); g.lineTo(x+30,330); g.lineTo(x+70,370); g.lineTo(x+40,370); g.fill(); } g.restore();
+  g.fillStyle=acc; g.textAlign="center"; g.textBaseline="middle";
   g.font='700 150px "Barlow Condensed", sans-serif'; g.fillText("HEALTH", W/2, 120);
   g.fillStyle="#fff"; g.font='700 118px "Barlow Condensed", sans-serif'; g.fillText("AGENDAMENTOS", W/2, 245);
   const size=900, x0=(W-size)/2, y0=470;
@@ -603,7 +627,7 @@ function drawPoster(){
   g.strokeStyle="#1b1d20"; g.lineWidth=8; g.strokeRect(x0-10,y0-10,size+20,size+20);
   g.fillStyle="#1b1d20"; g.font='700 70px "Barlow Condensed", sans-serif'; g.fillText("APONTE A CÂMERA DO CELULAR", W/2, 1500);
   g.font='500 44px Barlow, sans-serif'; g.fillStyle="#4a4f55"; g.fillText("para ver os agendamentos de hoje e amanhã", W/2, 1580);
-  g.fillStyle="#ffc61a"; g.fillRect(0,H-60,W,60);
+  g.fillStyle=acc; g.fillRect(0,H-60,W,60);
 }
 urlIn.addEventListener("input", ()=>{ try{ localStorage.setItem(LS+"-url", urlIn.value.trim()); }catch(e){} drawPoster(); });
 $("#qrSave").onclick = async ()=>{
@@ -615,8 +639,23 @@ $("#qrSave").onclick = async ()=>{
 };
 $("#qrCopy").onclick = async ()=>{ try{ await navigator.clipboard.writeText(urlIn.value.trim()); toast("Link copiado"); }catch(e){ toast("Não foi possível copiar"); } };
 
+/* ---------- configurações: cor do aplicativo ---------- */
+const CORES=[["Azul","#1a6dd6"],["Amarelo","#ffc61a"],["Verde","#1f8a4c"],["Laranja","#f26b1d"],["Roxo","#7b4bd6"],["Petróleo","#0f8a8a"]];
+const COR_PADRAO="#1a6dd6";
+const corAtual = () => { try{ const c=localStorage.getItem(LS+"-cor"); return hexOk(c)?c.toLowerCase():COR_PADRAO; }catch(e){ return COR_PADRAO; } };
+function aplicaCor(c){
+  const r=document.documentElement.style; r.setProperty("--y",c); r.setProperty("--yon", txtOn(c)==="#ffffff"?"#fff":"#1b1d20");
+  $("#cores").innerHTML = CORES.map(([n,h])=>`<button type="button" data-cor="${h}" class="${h===c?"on":""}" aria-pressed="${h===c}"><span style="background:${h}"></span>${n}${h===COR_PADRAO?" (padrão)":""}</button>`).join("");
+  $("#corLivre").value=c;
+  if(location.hash==="#qrcode") drawPoster();
+}
+function escolheCor(c){ if(!hexOk(c)) return; c=c.toLowerCase(); try{ localStorage.setItem(LS+"-cor",c); }catch(e){} aplicaCor(c); }
+$("#cores").addEventListener("click", e=>{ const b=e.target.closest("[data-cor]"); if(b){ escolheCor(b.dataset.cor); toast("Cor alterada"); } });
+$("#corLivre").addEventListener("input", e=>escolheCor(e.target.value));
+aplicaCor(corAtual());
+
 /* ---------- abas ---------- */
-const views=["inicio","novo","todos","clientes","qrcode"];
+const views=["inicio","novo","todos","clientes","qrcode","config"];
 function route(){
   const v = views.includes(location.hash.slice(1)) ? location.hash.slice(1) : "inicio";
   document.querySelectorAll("section.view").forEach(s=>s.classList.toggle("on", s.id==="v-"+v));
