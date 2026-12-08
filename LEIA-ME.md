@@ -30,7 +30,19 @@ São 3 etapas, umas 20 minutos no total, tudo gratuito. Faça pelo computador.
 
 > Se quiser usar outro e-mail para a equipe, troque nos dois lugares: `config.js` (emailEquipe) e `firestore.rules`.
 
-## Etapa 2 — Colocar o site no ar (Netlify)
+## Etapa 2 — Site no ar
+
+### Opção A — GitHub Pages (já ativo neste repositório)
+
+O site é publicado automaticamente a partir da branch `main`:
+
+**https://christiandesouzaeugenio45-creator.github.io/health-agendamento/**
+
+Toda alteração enviada para a `main` (inclusive o `config.js` preenchido) aparece no site em 1–2 minutos.
+
+> Atenção: este repositório é **público**. As chaves do Firebase podem ficar no `config.js` (elas não são secretas; quem protege os dados são as regras do `firestore.rules` e a senha da equipe), mas **nunca** coloque senhas nem dados de clientes nos arquivos.
+
+### Opção B — Netlify
 
 1. Entre em **https://app.netlify.com** e crie uma conta grátis (pode entrar com a conta Google).
 2. Vá em **Add new site → Deploy manually**.
