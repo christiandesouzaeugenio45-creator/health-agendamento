@@ -54,7 +54,7 @@ Para atualizar o app no futuro: abra o site no Netlify → aba **Deploys** → a
 ## Etapa 3 — Primeiro acesso, dados e QR Code
 
 1. Abra o endereço do site, digite a senha da equipe e toque em **Entrar**.
-2. Cadastre os agendamentos e clientes pela aba **Novo** e **Clientes**. (Nesta versão pública, `dados-iniciais.json` vem vazio para não expor dados de clientes.)
+2. Cadastre os agendamentos e clientes pela aba **Novo** e **Clientes**. Os 9 agendamentos da lista `AGENDAMENTOS 6666.txt`, com as cores dos clientes e a observação da RAIA, entram sozinhos no primeiro acesso enquanto o banco estiver vazio (ou pelo botão **Carregar os agendamentos e clientes iniciais** na aba Clientes). Atenção: como o repositório é público, esses dados ficam visíveis no GitHub.
 3. Vá na aba **QR Code**. O endereço já vem preenchido com o do site. Toque em **Baixar cartaz para imprimir (PNG)** e imprima.
 
 ### No celular de cada pessoa da equipe

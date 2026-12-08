@@ -1,4 +1,122 @@
 {
- "agendamentos": [],
- "clientes": []
+ "agendamentos": [
+  {
+   "id": "p758823",
+   "pedido": "758823",
+   "cliente": "RAIA",
+   "cidade": "",
+   "volumes": 1,
+   "data": "2026-12-09",
+   "local": ""
+  },
+  {
+   "id": "p540688",
+   "pedido": "540688",
+   "cliente": "RAIA",
+   "cidade": "",
+   "volumes": 363,
+   "data": "2026-12-09",
+   "local": ""
+  },
+  {
+   "id": "p450998",
+   "pedido": "450998",
+   "cliente": "RAIA",
+   "cidade": "",
+   "volumes": 301,
+   "data": "2026-12-09",
+   "local": ""
+  },
+  {
+   "id": "p027029",
+   "pedido": "027029",
+   "cliente": "SIMUGUIEL",
+   "cidade": "",
+   "volumes": 8,
+   "data": "2026-12-09",
+   "local": ""
+  },
+  {
+   "id": "p540889",
+   "pedido": "540889",
+   "cliente": "NATUSFARMA",
+   "cidade": "",
+   "volumes": 10,
+   "data": "2026-12-10",
+   "local": ""
+  },
+  {
+   "id": "p542561",
+   "pedido": "542561",
+   "cliente": "DROGAFARMA DE FRANCA",
+   "cidade": "",
+   "volumes": 6,
+   "data": "2026-12-14",
+   "local": ""
+  },
+  {
+   "id": "p542549",
+   "pedido": "542549",
+   "cliente": "LOPES SUPERMERCADOS",
+   "cidade": "",
+   "volumes": 4,
+   "data": "2026-12-15",
+   "local": ""
+  },
+  {
+   "id": "p542221",
+   "pedido": "542221",
+   "cliente": "JAD ZOGHEIB",
+   "cidade": "",
+   "volumes": 17,
+   "data": "2026-12-15",
+   "local": ""
+  },
+  {
+   "id": "p027042",
+   "pedido": "027042",
+   "cliente": "SUPERMED",
+   "cidade": "",
+   "volumes": 5,
+   "data": "",
+   "local": ""
+  }
+ ],
+ "clientes": [
+  {
+   "nome": "RAIA",
+   "cor": "#e63946",
+   "obs": "Só aceita palete PBR, altura máxima 1,10 m"
+  },
+  {
+   "nome": "SIMUGUIEL",
+   "cor": "#2a9d8f",
+   "obs": ""
+  },
+  {
+   "nome": "NATUSFARMA",
+   "cor": "#8e44ad",
+   "obs": ""
+  },
+  {
+   "nome": "DROGAFARMA DE FRANCA",
+   "cor": "#ff7f11",
+   "obs": ""
+  },
+  {
+   "nome": "LOPES SUPERMERCADOS",
+   "cor": "#2b9348",
+   "obs": ""
+  },
+  {
+   "nome": "JAD ZOGHEIB",
+   "cor": "#d81b60",
+   "obs": ""
+  },
+  {
+   "nome": "SUPERMED",
+   "cor": "#457b9d",
+   "obs": ""
+  }
+ ]
 }

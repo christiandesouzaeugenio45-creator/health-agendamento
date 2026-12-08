@@ -585,12 +585,12 @@ async function doSeed(){
   for(const it of d.agendamentos||[]) await saveItem(Object.assign({status:"pendente", criadoEm:Date.now(), temFoto:false}, it));
 }
 async function jaCarregou(){
-  if(db){ const {data, error} = await db.from("config").select("id").eq("id","seed").maybeSingle(); if(error) throw error; return !!data; }
-  try{ return localStorage.getItem(LS+"-seeded")==="1"; }catch(e){ return true; }
+  if(db){ const {data, error} = await db.from("config").select("id").eq("id","seed-v2").maybeSingle(); if(error) throw error; return !!data; }
+  try{ return localStorage.getItem(LS+"-seeded2")==="1"; }catch(e){ return true; }
 }
 async function marcarCarregado(){
-  if(db){ const {error} = await db.from("config").upsert({id:"seed", dados:{em:Date.now()}}); if(error) throw error; }
-  else try{ localStorage.setItem(LS+"-seeded","1"); }catch(e){}
+  if(db){ const {error} = await db.from("config").upsert({id:"seed-v2", dados:{em:Date.now()}}); if(error) throw error; }
+  else try{ localStorage.setItem(LS+"-seeded2","1"); }catch(e){}
 }
 async function seedVisivel(){
   const vazio = ready && !items.length && !Object.keys(clientes).length && (db || local);
