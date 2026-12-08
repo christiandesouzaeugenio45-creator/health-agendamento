@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Health Agendamentos</title>
+<meta name="theme-color" content="#1b1d20">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: direto, de chão de fábrica — leitura rápida com luva na mão
+   IDEA: placa de sinalização de barracão / etiqueta de palete
+   PICTURE: os cartões de "sai hoje" com o número do pedido enorme, como etiqueta de caixa
+   COLOUR and TYPE: amarelo de segurança, asfalto, vermelho de alerta; Barlow Condensed + Barlow
+   LAYOUT: barra de abas fixa embaixo no celular, conteúdo em coluna única de até 900px */
+:root{color-scheme:light dark;--bg:light-dark(#f2f2ef,#131416);--card:light-dark(#fff,#1d1f22);--ink:light-dark(#17191c,#f1f1ee);--mute:light-dark(#5d6168,#a3a7ad);--line:light-dark(#dcdcd6,#2e3135);--y:#ffc61a;--yink:#1b1d20;--red:#d9362b;--redbg:light-dark(#fdecea,#3a1b19);--ok:light-dark(#1f7a4a,#5fd39a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip;padding-bottom:84px}
+h1,h2,h3,.num{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;line-height:1.05;margin:0}
+header.top{background:var(--yink);color:#fff;padding:14px max(4vw,16px);display:flex;align-items:center;gap:12px;border-bottom:6px solid var(--y)}
+header.top h1{font-size:26px;letter-spacing:.02em}
+header.top .stripe{width:34px;height:34px;flex:none;background:repeating-linear-gradient(-45deg,var(--y) 0 7px,var(--yink) 7px 14px);border-radius:4px}
+header.top .sync{margin-left:auto;font-size:13px;color:#c9cbcf;text-align:right}
+main{max-width:900px;margin:0 auto;padding:20px max(4vw,16px)}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:var(--yink);border-top:3px solid var(--y);padding-bottom:env(safe-area-inset-bottom)}
+nav.tabs a{color:#d6d8db;text-decoration:none;text-align:center;padding:10px 4px 12px;font:600 14px Barlow,sans-serif;min-height:58px;display:flex;flex-direction:column;align-items:center;gap:2px}
+nav.tabs a svg{width:22px;height:22px}
+nav.tabs a.on{color:var(--yink);background:var(--y)}
+section.view{display:none}section.view.on{display:block}
+.dayhead{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:6px 0 14px}
+.dayhead h2{font-size:clamp(30px,6vw,44px)}
+.dayhead .when{color:var(--mute);font-size:16px}
+.badge{display:inline-block;font:700 14px "Barlow Condensed",sans-serif;padding:2px 10px;border-radius:99px;background:var(--y);color:var(--yink);white-space:nowrap}
+.badge.red{background:var(--red);color:#fff}.badge.gray{background:var(--line);color:var(--ink)}
+.grid{display:grid;gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 14px;cursor:pointer;text-align:left;font:inherit;color:inherit;width:100%}
+.card:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+.card.big{border:3px solid var(--y);padding:16px 18px}
+.card.late{border:3px solid var(--red);background:var(--redbg)}
+.card .cli{font:700 22px/1.1 "Barlow Condensed",sans-serif}
+.card.big .cli{font-size:28px}
+.card .ped{font:700 30px/1 "Barlow Condensed",sans-serif;letter-spacing:.06em;white-space:nowrap}
+.card.big .ped{font-size:40px}
+.card .meta{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px 16px;color:var(--mute);font-size:15px}
+.card .meta b{color:var(--ink);font-weight:600}
+.card .thumb{grid-row:1/3;grid-column:2;width:72px;height:72px;object-fit:cover;border-radius:8px;border:1px solid var(--line)}
+.card .side{text-align:right}
+.card.done{opacity:.6}
+.card.cc{border-left:10px solid var(--cc)}
+.cliTag{display:inline-block;padding:3px 10px;border-radius:6px;background:var(--cc);color:var(--ct)}
+.obs{grid-column:1/-1;background:light-dark(#fff4cc,#3a3215);border:1px solid #e0b100;border-radius:6px;padding:6px 10px;font-size:15px;font-weight:500;color:var(--ink)}
+.cliRow{background:var(--card);border:1px solid var(--line);border-left:10px solid var(--cc);border-radius:10px;padding:14px 16px;display:grid;gap:10px}
+.cliRow .hd{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.cliRow .hd h3{font-size:24px}
+.sw{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.sw button{width:38px;height:38px;border-radius:50%;border:3px solid var(--card);box-shadow:0 0 0 2px var(--line);cursor:pointer;padding:0}
+.sw button.on{box-shadow:0 0 0 3px var(--ink)}
+.sw input[type=color]{width:54px;height:40px;min-height:40px;padding:2px;cursor:pointer}
+.cliRow textarea{min-height:70px}
+.empty{background:var(--card);border:2px dashed var(--line);border-radius:10px;padding:18px;color:var(--mute)}
+.sec{margin:28px 0 10px;display:flex;align-items:center;gap:10px}
+.sec h3{font-size:24px}
+.btn{font:600 16px Barlow,sans-serif;min-height:46px;padding:0 18px;border-radius:8px;border:2px solid var(--yink);background:var(--y);color:var(--yink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+:root:not([data-theme=light]) .btn{border-color:var(--y)}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn.danger{background:transparent;color:var(--red);border-color:var(--red)}
+.btn.wide{width:100%}
+form.f{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;display:grid;gap:16px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.fld{display:grid;gap:6px}.fld.full{grid-column:1/-1}
+label{font-weight:600}
+label .req{color:var(--red)}
+input,textarea,select{font:16px Barlow,sans-serif;min-height:48px;padding:10px 12px;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);width:100%}
+input.pedido{font:700 28px "Barlow Condensed",sans-serif;letter-spacing:.2em}
+.hint{font-size:14px;color:var(--mute)}.err{font-size:14px;color:var(--red);min-height:0}
+.chk{display:flex;align-items:center;gap:8px;font-weight:500}.chk input{width:22px;min-height:22px;height:22px}
+.photo{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.photo img{width:120px;height:120px;object-fit:cover;border-radius:8px;border:1px solid var(--line)}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.toolbar input{flex:1 1 220px}.toolbar select{flex:0 1 180px}
+details.imp{margin-top:22px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 18px}
+details.imp summary{cursor:pointer;font-weight:600;min-height:30px}
+textarea{min-height:140px;resize:vertical}
+.prev{font-size:15px;margin:10px 0;display:grid;gap:4px}
+.qrwrap{display:grid;gap:16px;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}
+.qrwrap canvas{width:100%;height:auto;border:1px solid var(--line);border-radius:8px;background:#fff;box-shadow:0 10px 30px -12px rgba(0,0,0,.35)}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:40;display:none;align-items:flex-end;justify-content:center}
+.modal.on{display:flex}
+.sheet{background:var(--card);width:min(640px,100%);max-height:92vh;overflow:auto;border-radius:16px 16px 0 0;padding:20px;display:grid;gap:12px}
+.sheet img{width:100%;max-height:50vh;object-fit:contain;border-radius:8px;background:#000}
+.sheet .ped{font:700 48px/1 "Barlow Condensed",sans-serif;letter-spacing:.08em}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row .btn{flex:1 1 140px}
+dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;margin:0}dt{color:var(--mute)}dd{margin:0;font-weight:600}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--yink);color:#fff;padding:10px 16px;border-radius:8px;z-index:50;display:none;border-left:5px solid var(--y)}
+.note{font-size:14px;color:var(--mute);margin-top:10px}
+#login{position:fixed;inset:0;z-index:60;background:var(--yink);display:none;align-items:center;justify-content:center;padding:20px}
+#login.on{display:flex}
+#login form{width:min(400px,100%);display:grid;gap:14px;color:#fff}
+#login h1{font-size:44px;color:var(--y)}#login h1 span{display:block;color:#fff;font-size:36px}
+#login .stripe{height:16px;background:repeating-linear-gradient(-45deg,var(--y) 0 14px,var(--yink) 14px 28px);border-radius:3px}
+#login input{background:#fff;color:#17191c;border-color:#fff;font-size:20px}
+#login .err{color:#ff8a80;font-size:15px}
+.modo{background:var(--y);color:var(--yink);padding:8px max(4vw,16px);font-size:14px;font-weight:600}
+.fotoChip{display:inline-flex;align-items:center;gap:4px}
+@media(min-width:760px){nav.tabs{position:sticky;top:0;bottom:auto;border-top:0;border-bottom:3px solid var(--y)}nav.tabs a{flex-direction:row;justify-content:center;min-height:50px;font-size:16px}body{padding-bottom:20px}.toast{bottom:30px}.modal{align-items:center}.sheet{border-radius:16px}}
+@media(max-width:600px){form.f{grid-template-columns:minmax(0,1fr)}.qrwrap{grid-template-columns:minmax(0,1fr)}header.top h1{font-size:22px}}
+@media(prefers-reduced-motion:no-preference){.card.late{animation:pulse 2s ease-in-out infinite}@keyframes pulse{50%{box-shadow:0 0 0 4px rgba(217,54,43,.25)}}}
+</style>
+</head>
+<body>
+<div id="login"><form id="loginF" novalidate>
+  <div class="stripe"></div>
+  <h1>HEALTH<span>AGENDAMENTOS</span></h1>
+  <label for="senha">Senha da equipe</label>
+  <input id="senha" type="password" autocomplete="current-password">
+  <span class="err" id="loginErr"></span>
+  <button class="btn" type="submit" id="loginBtn">Entrar</button>
+</form></div>
+<div class="modo" id="modo" hidden>Modo de teste: o Firebase ainda não foi configurado, então os dados ficam só neste aparelho. Veja o LEIA-ME.</div>
+<header class="top"><span class="stripe" aria-hidden="true"></span><h1>HEALTH AGENDAMENTOS</h1><span class="sync" id="sync">Conectando…</span></header>
+<nav class="tabs" aria-label="Abas">
+  <a href="#inicio" data-v="inicio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Agendado</a>
+  <a href="#novo" data-v="novo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>Novo</a>
+  <a href="#todos" data-v="todos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>Todos</a>
+  <a href="#clientes" data-v="clientes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-7 7-7s7 3 7 7M16 4a4 4 0 0 1 0 8M22 21c0-3-2-5.5-5-6.5"/></svg>Clientes</a>
+  <a href="#qrcode" data-v="qrcode"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3"/></svg>QR Code</a>
+</nav>
+<main>
+<section class="view" id="v-inicio">
+  <div class="dayhead"><h2>Agendado</h2><span class="when" id="hojeTxt"></span></div>
+  <div id="lateBox"></div>
+  <div id="diasBox"></div>
+  <div id="semDataBox"></div>
+</section>
+
+<section class="view" id="v-novo">
+  <div class="dayhead"><h2 id="formTitle">Novo agendamento</h2></div>
+  <form class="f" id="form" novalidate>
+    <div class="fld full"><label for="fPedido">Pedido <span class="req">*</span></label>
+      <input id="fPedido" class="pedido" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="000000">
+      <span class="hint">Os 6 números que estão em cada caixa do palete.</span><span class="err" id="ePedido"></span></div>
+    <div class="fld"><label for="fCliente">Cliente <span class="req">*</span></label><input id="fCliente" list="dlCli" autocomplete="off"><span class="err" id="eCliente"></span><div class="obs" id="cliObs" hidden></div></div>
+    <div class="fld"><label for="fCidade">Cidade <span class="req">*</span></label><input id="fCidade" list="dlCid" autocomplete="off"><span class="err" id="eCidade"></span></div>
+    <div class="fld"><label for="fVolumes">Volumes <span class="req">*</span></label><input id="fVolumes" type="number" inputmode="numeric" min="1" step="1"><span class="err" id="eVolumes"></span></div>
+    <div class="fld"><label for="fData">Data de saída <span class="req">*</span></label><input id="fData" type="date">
+      <label class="chk"><input type="checkbox" id="fSemData"> Data a definir</label><span class="err" id="eData"></span></div>
+    <div class="fld full"><label for="fLocal">Local no barracão <span class="hint">(opcional)</span></label><input id="fLocal" placeholder="Ex.: Rua 3, perto da doca 2"></div>
+    <div class="fld full"><label>Foto do palete <span class="hint">(opcional)</span></label>
+      <div class="photo"><img id="fFotoPrev" alt="Foto do palete" hidden>
+        <label class="btn ghost" for="fFoto" style="cursor:pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Tirar foto</label>
+        <input id="fFoto" type="file" accept="image/*" capture="environment" hidden>
+        <button type="button" class="btn ghost" id="fFotoDel" hidden>Remover foto</button></div>
+      <span class="hint" id="fotoStatus"></span></div>
+    <div class="fld full row"><button class="btn" type="submit" id="fSave">Salvar agendamento</button><button class="btn ghost" type="button" id="fCancel" hidden>Cancelar edição</button></div>
+  </form>
+  <datalist id="dlCli"></datalist><datalist id="dlCid"></datalist>
+  <details class="imp"><summary>Colar uma lista de agendamentos</summary>
+    <p class="hint">Uma linha por agendamento, no formato: <b>CLIENTE - PEDIDO 123456 - 04 VOLUMES - V 15/12</b>. Pedidos separados por “/” viram agendamentos separados.</p>
+    <textarea id="impTxt" placeholder="CLIENTE - PEDIDO 123456 - 01 VOLUME - V 09/12"></textarea>
+    <div class="prev" id="impPrev"></div>
+    <button class="btn" type="button" id="impGo" disabled>Importar</button>
+  </details>
+</section>
+
+<section class="view" id="v-todos">
+  <div class="dayhead"><h2>Todos os agendamentos</h2></div>
+  <div class="toolbar"><input id="q" type="search" placeholder="Buscar pedido, cliente ou cidade"><select id="fil"><option value="pend">Pendentes</option><option value="exp">Expedidos</option><option value="all">Todos</option></select></div>
+  <div class="grid" id="allList"></div>
+</section>
+
+<section class="view" id="v-clientes">
+  <div class="dayhead"><h2>Clientes</h2></div>
+  <p class="hint" style="margin-top:0">Escolha a cor de cada cliente e escreva as observações de carga. Elas aparecem em todos os agendamentos do cliente.</p>
+  <button class="btn ghost" type="button" id="seedBtn" hidden style="margin-bottom:14px">Carregar os agendamentos e clientes iniciais</button>
+  <div class="toolbar"><input id="cliNovo" placeholder="Nome de um novo cliente" autocomplete="off"><button class="btn" type="button" id="cliAdd">Adicionar cliente</button></div>
+  <div class="grid" id="cliList"></div>
+</section>
+
+<section class="view" id="v-qrcode">
+  <div class="dayhead"><h2>QR Code de acesso</h2></div>
+  <div class="qrwrap">
+    <canvas id="poster" width="1240" height="1754" aria-label="Cartaz HEALTH AGENDAMENTOS com QR Code"></canvas>
+    <div class="grid">
+      <p style="margin:0">Imprima este cartaz e cole no barracão. Quem apontar a câmera do celular abre o aplicativo direto.</p>
+      <div class="fld"><label for="qrUrl">Endereço do aplicativo</label><input id="qrUrl" inputmode="url"></div>
+      <button class="btn wide" id="qrSave" type="button">Baixar cartaz para imprimir (PNG)</button>
+      <button class="btn ghost wide" id="qrCopy" type="button">Copiar link</button>
+      <p class="note">O QR Code abre o aplicativo direto no navegador do celular. Na primeira vez a pessoa digita a senha da equipe; depois o celular lembra.</p>
+      <button class="btn ghost wide" id="sair" type="button">Sair deste aparelho</button>
+    </div>
+  </div>
+</section>
+</main>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true"><div class="sheet" id="sheet"></div></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="vendor/qrcode.js"></script>
+<script src="config.js"></script>
+<script>
+{
+const APP_URL = location.href.split("#")[0];
+const CFG = window.HEALTH_CONFIG || {};
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pad = n => String(n).padStart(2,"0");
+const ymd = d => d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const parseYmd = s => { const [y,m,d] = s.split("-").map(Number); return new Date(y,m-1,d); };
+const ddmm = s => { const [y,m,d] = s.split("-"); return d+"/"+m; };
+const SEM = ["domingo","segunda","terça","quarta","quinta","sexta","sábado"];
+const fmtDia = s => s ? "V "+ddmm(s) : "Data a definir";
+const nomeDia = s => { if(s===today()) return "Hoje"; if(s===tomorrow()) return "Amanhã"; const w = SEM[parseYmd(s).getDay()]; return w[0].toUpperCase()+w.slice(1); };
+const today = () => ymd(new Date());
+const tomorrow = () => { const d = new Date(); d.setDate(d.getDate()+1); return ymd(d); };
+const safeUrl = u => typeof u === "string" && (u.startsWith("/_blob/") || u.startsWith("https://") || u.startsWith("data:image/")) ? u : "";
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,8);
+const PAL=["#e63946","#f4a261","#2a9d8f","#457b9d","#8e44ad","#2b9348","#d81b60","#1d3557","#ff7f11","#6d597a","#00a6a6","#8d6e63"];
+const keyOf = n => "c-"+String(n||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+const hexOk = c => /^#[0-9a-f]{6}$/i.test(c||"");
+let clientes = {};
+function corDe(nome){ const c=clientes[keyOf(nome)]; if(c && hexOk(c.cor)) return c.cor; let h=0; for(const ch of keyOf(nome)) h=(h*31+ch.charCodeAt(0))>>>0; return PAL[h%PAL.length]; }
+const txtOn = hex => { const n=parseInt(hex.slice(1),16), r=n>>16, g=(n>>8)&255, b=n&255; return (r*299+g*587+b*114)/1000>150?"#17191c":"#ffffff"; };
+const ccStyle = nome => { const c=corDe(nome); return `--cc:${c};--ct:${txtOn(c)}`; };
+const obsDe = nome => String((clientes[keyOf(nome)]||{}).obs||"");
+let fotoMudou = false, items = [], db = null, FS = null, editingId = null, foto = null, toastT;
+
+function toast(msg){ const t=$("#toast"); t.textContent=msg; t.style.display="block"; clearTimeout(toastT); toastT=setTimeout(()=>t.style.display="none",2600); }
+
+/* ---------- armazenamento ---------- */
+const LS="health-agend-v1";
+const local = !(CFG.firebase && CFG.firebase.apiKey);
+function lsLoad(){ try{ return JSON.parse(localStorage.getItem(LS)||"[]"); }catch(e){ return []; } }
+function lsSave(){ try{ localStorage.setItem(LS, JSON.stringify(items)); }catch(e){} }
+async function saveItem(it){
+  if(db){ await FS.setDoc(FS.doc(db,"agendamentos",it.id), it); }
+  else { items = items.filter(x=>x.id!==it.id).concat(it); lsSave(); render(); }
+}
+async function removeItem(id){
+  if(db){ await FS.deleteDoc(FS.doc(db,"agendamentos",id)); await FS.deleteDoc(FS.doc(db,"fotos",id)).catch(()=>{}); }
+  else { items = items.filter(x=>x.id!==id); lsSave(); try{ localStorage.removeItem(LS+"-foto-"+id); }catch(e){} render(); }
+}
+async function getFoto(id){
+  if(db){ const s=await FS.getDoc(FS.doc(db,"fotos",id)); return s.exists() ? (s.data().img||"") : ""; }
+  try{ return localStorage.getItem(LS+"-foto-"+id)||""; }catch(e){ return ""; }
+}
+async function putFoto(id, img){
+  if(db){ if(img) await FS.setDoc(FS.doc(db,"fotos",id), {img, em:Date.now()}); else await FS.deleteDoc(FS.doc(db,"fotos",id)); return; }
+  try{ if(img) localStorage.setItem(LS+"-foto-"+id, img); else localStorage.removeItem(LS+"-foto-"+id); }catch(e){ throw new Error("Sem espaço para a foto"); }
+}
+async function saveCliente(nome, patch){
+  const k=keyOf(nome), c=Object.assign({}, clientes[k]||{}, patch, {nome:String(nome).toUpperCase(), atualizadoEm:Date.now()});
+  if(db){ await FS.setDoc(FS.doc(db,"clientes",k), c); }
+  else { clientes[k]=c; try{ localStorage.setItem(LS+"-cli", JSON.stringify(clientes)); }catch(e){} render(); }
+}
+let ready=false;
+function startLocal(){
+  items = lsLoad(); try{ clientes = JSON.parse(localStorage.getItem(LS+"-cli")||"{}"); }catch(e){}
+  $("#modo").hidden=false; $("#sair").hidden=true; $("#sync").textContent="Só neste aparelho"; ready=true; render();
+}
+async function initStore(){
+  if(local){ startLocal(); return; }
+  try{
+    const M = await import("./vendor/firebase.js"), A = M, Au = M, F = M;
+    FS = F;
+    const app = A.initializeApp(CFG.firebase);
+    const auth = Au.getAuth(app);
+    let fdb; try{ fdb = F.initializeFirestore(app, {localCache: F.persistentLocalCache({tabManager: F.persistentMultipleTabManager()})}); }catch(e){ fdb = F.getFirestore(app); }
+    let unsubs=[];
+    $("#loginF").addEventListener("submit", async e=>{
+      e.preventDefault(); $("#loginErr").textContent=""; $("#loginBtn").disabled=true;
+      try{ await Au.signInWithEmailAndPassword(auth, CFG.emailEquipe, $("#senha").value); $("#senha").value=""; }
+      catch(err){ const c=(err&&err.code)||""; $("#loginErr").textContent = /network/i.test(c) ? "Sem internet. Tente de novo." : /invalid-credential|wrong-password|user-not-found|invalid-login|missing-password|invalid-email/.test(c) ? "Senha incorreta." : /too-many/.test(c) ? "Muitas tentativas. Aguarde alguns minutos." : "Não foi possível entrar ("+c+"). Confira a configuração do Firebase."; }
+      $("#loginBtn").disabled=false;
+    });
+    $("#sair").onclick = async ()=>{ await Au.signOut(auth); };
+    Au.onAuthStateChanged(auth, user=>{
+      unsubs.forEach(u=>u()); unsubs=[];
+      if(!user){ db=null; items=[]; clientes={}; render(); $("#login").classList.add("on"); setTimeout(()=>$("#senha").focus(),50); $("#sync").textContent="Desconectado"; return; }
+      $("#login").classList.remove("on"); db=fdb; $("#sync").textContent="Conectando…";
+      unsubs.push(F.onSnapshot(F.collection(fdb,"agendamentos"), {includeMetadataChanges:true}, snap=>{
+        items = snap.docs.map(d=>Object.assign({}, d.data(), {id:d.id}));
+        ready = !snap.metadata.fromCache || ready;
+        $("#sync").textContent = snap.metadata.fromCache ? "Sem internet · mostrando o último salvo" : "Equipe sincronizada";
+        render();
+      }, err=>{ $("#sync").textContent="Erro ao ler os dados"; }));
+      unsubs.push(F.onSnapshot(F.collection(fdb,"clientes"), snap=>{
+        const m={}; snap.docs.forEach(d=>{ m[d.id]=d.data(); }); clientes=m; render();
+      }, err=>{}));
+    });
+  }catch(e){ $("#sync").textContent="Não foi possível carregar o Firebase"; toast("Erro ao conectar. Verifique a internet."); }
+}
+
+/* ---------- render ---------- */
+function card(it, kind){
+  const late = kind==="late", big = kind==="big" || late;
+  const done = it.status==="expedido";
+  const obs = obsDe(it.cliente);
+  return `<button class="card cc ${big?"big":""} ${late?"late":""} ${done?"done":""}" style="${ccStyle(it.cliente)}" data-id="${esc(it.id)}">
+    <div><div class="cli"><span class="cliTag">${esc(it.cliente)}</span></div></div>
+    <div class="side"><div class="ped num">${esc(it.pedido)}</div></div>
+    <div class="meta"><span><b>${esc(it.volumes)}</b> ${Number(it.volumes)===1?"volume":"volumes"}</span>
+      <span>${it.cidade ? esc(it.cidade) : `<span class="badge gray">Cidade a informar</span>`}</span>
+      ${it.local ? `<span>Local: <b>${esc(it.local)}</b></span>` : ""}
+      <span>${late?`<span class="badge red">Atrasado · ${esc(fmtDia(it.data))}</span>`:`<span class="badge ${it.data===today()?"":"gray"}">${esc(fmtDia(it.data))}</span>`}</span>
+      ${it.temFoto ? `<span class="badge gray fotoChip">Com foto</span>` : ""}
+      ${done ? `<span class="badge gray">Expedido</span>` : ""}</div>
+    ${obs ? `<div class="obs"><b>Obs.:</b> ${esc(obs)}</div>` : ""}
+  </button>`;
+}
+const byDate = (a,b) => (a.data||"9999").localeCompare(b.data||"9999") || String(a.cliente).localeCompare(String(b.cliente));
+function render(){
+  const t = today(), tm = tomorrow();
+  const pend = items.filter(i=>i.status!=="expedido");
+  const late = pend.filter(i=>i.data && i.data<t).sort(byDate);
+  const sem = pend.filter(i=>!i.data);
+  const vol = arr => arr.reduce((s,i)=>s+(Number(i.volumes)||0),0);
+  const qtd = arr => `${arr.length} ${arr.length===1?"pedido":"pedidos"} · ${vol(arr)} vol.`;
+  const futuros = pend.filter(i=>i.data && i.data>=t).sort(byDate);
+  $("#hojeTxt").textContent = `Hoje é ${ddmm(t)} · ${futuros.length+late.length} pendentes`;
+  $("#lateBox").innerHTML = late.length ? `<div class="sec" style="margin-top:0"><h3 style="color:var(--red)">Atrasados</h3><span class="badge red">${esc(qtd(late))}</span></div><div class="grid" style="margin-bottom:18px">${late.map(i=>card(i,"late")).join("")}</div>` : "";
+  const dias = [...new Set([t, tm].concat(futuros.map(i=>i.data)))].sort();
+  $("#diasBox").innerHTML = dias.map((d,n)=>{
+    const lst = futuros.filter(i=>i.data===d), isHoje = d===t;
+    if(!lst.length && d!==t && d!==tm) return "";
+    const vazio = isHoje ? "Nenhum agendamento para hoje." : "Nada agendado para amanhã.";
+    return `<div class="sec" ${n===0?'style="margin-top:4px"':""}><h3${isHoje?' style="background:var(--y);color:var(--yink);padding:2px 10px;border-radius:6px"':""}>${esc(nomeDia(d))} · V ${esc(ddmm(d))}</h3><span class="badge ${isHoje?"":"gray"}">${esc(qtd(lst))}</span></div>
+      <div class="grid">${lst.length ? lst.map(i=>card(i, isHoje?"big":"")).join("") : `<div class="empty">${vazio}</div>`}</div>`;
+  }).join("");
+  $("#semDataBox").innerHTML = sem.length ? `<div class="sec"><h3>Sem data definida</h3><span class="badge gray">${sem.length}</span></div><div class="grid">${sem.map(i=>card(i,"")).join("")}</div>` : "";
+  renderAll();
+  const uniq = k => [...new Set(items.map(i=>i[k]).filter(Boolean))].sort();
+  if(location.hash==="#clientes") renderClientes();
+  seedVisivel();
+  showCliObs();
+  $("#dlCli").innerHTML = uniq("cliente").map(v=>`<option value="${esc(v)}">`).join("");
+  $("#dlCid").innerHTML = uniq("cidade").map(v=>`<option value="${esc(v)}">`).join("");
+}
+function renderAll(){
+  const q = $("#q").value.trim().toLowerCase(), f = $("#fil").value;
+  const list = items.filter(i => f==="all" || (f==="exp" ? i.status==="expedido" : i.status!=="expedido"))
+    .filter(i => !q || [i.pedido,i.cliente,i.cidade,i.local].join(" ").toLowerCase().includes(q)).sort(byDate);
+  const t = today();
+  $("#allList").innerHTML = list.length ? list.map(i=>card(i, i.status!=="expedido" && i.data && i.data<t ? "late" : "")).join("") : `<div class="empty">${items.length ? "Nada encontrado." : "Nenhum agendamento ainda. Use a aba Novo."}</div>`;
+}
+
+/* ---------- detalhe ---------- */
+function openDetail(id){
+  const it = items.find(x=>x.id===id); if(!it) return;
+  const done = it.status==="expedido";
+  $("#sheet").innerHTML = `${it.temFoto?`<div id="detFoto" class="hint">Carregando foto…</div>`:""}
+    <div class="ped">${esc(it.pedido)}</div><h3 style="font-size:28px;${ccStyle(it.cliente)}"><span class="cliTag">${esc(it.cliente)}</span></h3>
+    ${obsDe(it.cliente) ? `<div class="obs"><b>Obs. do cliente:</b> ${esc(obsDe(it.cliente))}</div>` : ""}
+    <dl><dt>Volumes</dt><dd>${esc(it.volumes)}</dd><dt>Cidade</dt><dd>${esc(it.cidade||"A informar")}</dd>
+    <dt>Saída</dt><dd>${esc(fmtDia(it.data))}</dd><dt>Local</dt><dd>${esc(it.local||"—")}</dd><dt>Situação</dt><dd>${done?"Expedido":"Pendente"}</dd></dl>
+    <div class="row"><button class="btn" data-a="exp">${done?"Voltar para pendente":"Marcar como expedido"}</button><button class="btn ghost" data-a="edit">Editar</button></div>
+    <div class="row"><button class="btn danger" data-a="del">Excluir</button><button class="btn ghost" data-a="close">Fechar</button></div>`;
+  $("#modal").classList.add("on");
+  if(it.temFoto) getFoto(it.id).then(u=>{ const box=$("#detFoto"); if(!box) return; if(safeUrl(u)){ const im=new Image(); im.alt="Foto do palete"; im.src=u; box.replaceWith(im); } else box.textContent="Foto não encontrada."; }).catch(()=>{ const box=$("#detFoto"); if(box) box.textContent="Não foi possível carregar a foto."; });
+  $("#sheet").onclick = async e => {
+    const a = e.target.closest("[data-a]")?.dataset.a; if(!a) return;
+    if(a==="close") return closeModal();
+    if(a==="edit"){ closeModal(); startEdit(it); return; }
+    if(a==="exp"){ try{ await saveItem(Object.assign({}, it, {status: done?"pendente":"expedido", expedidoEm: done?null:Date.now()})); toast(done?"Voltou para pendente":"Marcado como expedido"); closeModal(); }catch(err){ toast("Não foi possível salvar"); } return; }
+    if(a==="del"){
+      const b = e.target; if(b.dataset.sure!=="1"){ b.dataset.sure="1"; b.textContent="Toque de novo para excluir"; return; }
+      try{ await removeItem(it.id); toast("Agendamento excluído"); closeModal(); }catch(err){ toast("Não foi possível excluir"); }
+    }
+  };
+}
+function closeModal(){ $("#modal").classList.remove("on"); }
+$("#modal").addEventListener("click", e=>{ if(e.target.id==="modal") closeModal(); });
+document.addEventListener("keydown", e=>{ if(e.key==="Escape") closeModal(); });
+document.addEventListener("click", e=>{ const c = e.target.closest(".card[data-id]"); if(c) openDetail(c.dataset.id); });
+
+/* ---------- formulário ---------- */
+const F = { pedido:$("#fPedido"), cliente:$("#fCliente"), cidade:$("#fCidade"), volumes:$("#fVolumes"), data:$("#fData"), sem:$("#fSemData"), local:$("#fLocal") };
+F.pedido.addEventListener("input", ()=>{ F.pedido.value = F.pedido.value.replace(/\D/g,"").slice(0,6); });
+F.sem.addEventListener("change", ()=>{ F.data.disabled = F.sem.checked; });
+function setFoto(f){ foto=f; const p=$("#fFotoPrev"); if(f && safeUrl(f.url)){ p.src=f.url; p.hidden=false; $("#fFotoDel").hidden=false; } else { p.hidden=true; p.removeAttribute("src"); $("#fFotoDel").hidden=true; } }
+function resetForm(){ $("#form").reset(); F.data.disabled=false; F.data.value=today(); editingId=null; setFoto(null); fotoMudou=false; $("#formTitle").textContent="Novo agendamento"; $("#fSave").textContent="Salvar agendamento"; $("#fCancel").hidden=true; $("#fotoStatus").textContent=""; document.querySelectorAll(".err").forEach(e=>e.textContent=""); }
+function startEdit(it){
+  location.hash="novo"; editingId=it.id;
+  F.pedido.value=it.pedido||""; F.cliente.value=it.cliente||""; F.cidade.value=it.cidade||""; F.volumes.value=it.volumes||""; F.local.value=it.local||"";
+  F.sem.checked=!it.data; F.data.disabled=!it.data; F.data.value=it.data||"";
+  setFoto(null); fotoMudou=false;
+  if(it.temFoto){ $("#fotoStatus").textContent="Carregando foto…"; getFoto(it.id).then(u=>{ if(editingId===it.id && !fotoMudou){ setFoto(u?{url:u}:null); $("#fotoStatus").textContent=""; } }).catch(()=>{ $("#fotoStatus").textContent=""; }); }
+  $("#formTitle").textContent="Editar agendamento"; $("#fSave").textContent="Salvar alterações"; $("#fCancel").hidden=false;
+}
+$("#fCancel").onclick = ()=>{ resetForm(); location.hash="inicio"; };
+$("#fFotoDel").onclick = ()=>{ setFoto(null); fotoMudou=true; $("#fFoto").value=""; };
+function shrink(file, max, q){
+  return new Promise((res,rej)=>{ const u=URL.createObjectURL(file), im=new Image();
+    im.onload=()=>{ const s=Math.min(1,max/Math.max(im.width,im.height)), c=document.createElement("canvas"); c.width=Math.round(im.width*s); c.height=Math.round(im.height*s); c.getContext("2d").drawImage(im,0,0,c.width,c.height); URL.revokeObjectURL(u); res(c); };
+    im.onerror=()=>{ URL.revokeObjectURL(u); rej(new Error("img")); }; im.src=u; });
+}
+$("#fFoto").addEventListener("change", async e=>{
+  const file=e.target.files[0]; if(!file) return;
+  $("#fotoStatus").textContent="Preparando foto…"; $("#fSave").disabled=true;
+  try{
+    let c = await shrink(file,1000,.6), u = c.toDataURL("image/jpeg",.6);
+    if(u.length>600000){ c = await shrink(file,700,.5); u = c.toDataURL("image/jpeg",.5); }
+    setFoto({url:u}); fotoMudou=true; $("#fotoStatus").textContent="Foto anexada.";
+  }catch(err){ $("#fotoStatus").textContent="Não foi possível ler a foto."; }
+  $("#fSave").disabled=false;
+});
+$("#form").addEventListener("submit", async e=>{
+  e.preventDefault();
+  const v = { pedido:F.pedido.value.trim(), cliente:F.cliente.value.trim(), cidade:F.cidade.value.trim(), volumes:parseInt(F.volumes.value,10), data:F.sem.checked?"":F.data.value, local:F.local.value.trim() };
+  const errs = { Pedido: /^\d{6}$/.test(v.pedido)?"":"O pedido precisa ter exatamente 6 números.", Cliente: v.cliente?"":"Informe o cliente.", Cidade: v.cidade?"":"Informe a cidade.", Volumes: v.volumes>0?"":"Informe a quantidade de volumes.", Data: (F.sem.checked||v.data)?"":"Escolha a data ou marque “Data a definir”." };
+  let ok=true; for(const k in errs){ $("#e"+k).textContent=errs[k]; if(errs[k]) ok=false; }
+  if(!ok){ toast("Confira os campos obrigatórios"); return; }
+  const old = items.find(x=>x.id===editingId);
+  const it = Object.assign({}, old||{status:"pendente", criadoEm:Date.now()}, v, {id: editingId||uid(), cliente:v.cliente.toUpperCase(), cidade:v.cidade.toUpperCase(), atualizadoEm:Date.now()});
+  if(fotoMudou) it.temFoto = !!(foto && foto.url);
+  $("#fSave").disabled=true;
+  try{ if(fotoMudou) await putFoto(it.id, foto && foto.url || ""); await saveItem(it); toast(editingId?"Alterações salvas":"Agendamento salvo"); resetForm(); location.hash="inicio"; }
+  catch(err){ toast("Não foi possível salvar. Tente de novo."); }
+  $("#fSave").disabled=false;
+});
+
+/* ---------- importar lista ---------- */
+let parsed=[];
+function parseLista(txt){
+  const out=[], now=new Date();
+  for(const raw of txt.split(/\n+/)){ const line=raw.trim(); if(!line) continue;
+    const parts=line.split(/\s+-\s+/); const pi=parts.findIndex(p=>/PEDIDO/i.test(p)); if(pi<1) continue;
+    const cliente=parts.slice(0,pi).join(" - ").trim().toUpperCase();
+    const peds=(parts[pi].match(/\d{6}/g)||[]);
+    const vols=((parts[pi+1]||"").match(/\d+/g)||[]).map(Number);
+    const dm=(parts.slice(pi+2).join(" ").match(/(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?/));
+    let data="";
+    if(dm){ let y=dm[3]?Number(dm[3].length===2?"20"+dm[3]:dm[3]):now.getFullYear(); let d=new Date(y,Number(dm[2])-1,Number(dm[1])); if(!dm[3] && (now-d)>60*864e5) d=new Date(y+1,d.getMonth(),d.getDate()); data=ymd(d); }
+    peds.forEach((p,i)=>out.push({pedido:p, cliente, cidade:"", volumes:vols[i]??vols[0]??0, data, local:""}));
+  }
+  return out;
+}
+$("#impTxt").addEventListener("input", ()=>{
+  parsed=parseLista($("#impTxt").value);
+  $("#impPrev").innerHTML = parsed.length ? `<b>${parsed.length} agendamento(s) encontrados:</b>`+parsed.map(p=>`<div>${esc(p.pedido)} · ${esc(p.cliente)} · ${esc(p.volumes)} vol. · ${esc(fmtDia(p.data))}${items.some(i=>i.pedido===p.pedido)?' <span class="badge gray">já existe</span>':''}</div>`).join("") : "";
+  $("#impGo").disabled=!parsed.length;
+});
+$("#impGo").onclick = async ()=>{
+  $("#impGo").disabled=true; let n=0;
+  for(const p of parsed){ if(items.some(i=>i.pedido===p.pedido)) continue; try{ await saveItem(Object.assign({id:uid(), status:"pendente", criadoEm:Date.now(), temFoto:false}, p)); n++; }catch(e){} }
+  toast(n+" agendamento(s) importado(s). Preencha a cidade de cada um."); $("#impTxt").value=""; $("#impPrev").innerHTML=""; parsed=[];
+};
+
+$("#q").addEventListener("input", renderAll); $("#fil").addEventListener("change", renderAll);
+
+/* ---------- clientes ---------- */
+function showCliObs(){ const o=obsDe(F.cliente.value.trim()), el=$("#cliObs"); el.hidden=!o; el.textContent = o ? "Obs.: "+o : ""; }
+F.cliente.addEventListener("input", showCliObs);
+function renderClientes(){
+  const box=$("#cliList"); if(box.contains(document.activeElement) && document.activeElement.tagName==="TEXTAREA") return;
+  const nomes=[...new Set(items.map(i=>String(i.cliente||"").toUpperCase()).filter(Boolean).concat(Object.values(clientes).map(c=>String(c.nome||"").toUpperCase()).filter(Boolean)))].sort();
+  box.innerHTML = nomes.length ? nomes.map(n=>{
+    const cor=corDe(n), pend=items.filter(i=>String(i.cliente).toUpperCase()===n && i.status!=="expedido").length;
+    return `<div class="cliRow" style="${ccStyle(n)}" data-n="${esc(n)}">
+      <div class="hd"><h3><span class="cliTag">${esc(n)}</span></h3><span class="badge gray">${pend} ${pend===1?"pendente":"pendentes"}</span></div>
+      <div class="sw">${PAL.map(c=>`<button type="button" data-cor="${c}" class="${c.toLowerCase()===cor.toLowerCase()?"on":""}" style="background:${c}" aria-label="Cor ${c}"></button>`).join("")}
+        <input type="color" value="${esc(cor)}" aria-label="Outra cor"></div>
+      <label>Observações<textarea placeholder="Ex.: só aceita palete PBR, altura máxima 1,10 m">${esc(obsDe(n))}</textarea></label>
+      <div><button class="btn" type="button" data-save>Salvar observações</button></div>
+    </div>`; }).join("") : `<div class="empty">Nenhum cliente ainda.</div>`;
+}
+$("#cliList").addEventListener("click", async e=>{
+  const row=e.target.closest(".cliRow"); if(!row) return; const n=row.dataset.n;
+  const sw=e.target.closest("[data-cor]");
+  try{
+    if(sw){ await saveCliente(n,{cor:sw.dataset.cor}); toast("Cor alterada"); }
+    else if(e.target.closest("[data-save]")){ await saveCliente(n,{obs:row.querySelector("textarea").value.trim()}); row.querySelector("textarea").blur(); toast("Observações salvas"); renderClientes(); }
+  }catch(err){ toast("Não foi possível salvar"); }
+});
+$("#cliList").addEventListener("change", async e=>{
+  if(e.target.type!=="color") return; const n=e.target.closest(".cliRow").dataset.n;
+  if(hexOk(e.target.value)) try{ await saveCliente(n,{cor:e.target.value}); toast("Cor alterada"); }catch(err){ toast("Não foi possível salvar"); }
+});
+$("#cliAdd").onclick = async ()=>{
+  const n=$("#cliNovo").value.trim().toUpperCase(); if(!n){ toast("Digite o nome do cliente"); return; }
+  try{ await saveCliente(n,{cor:corDe(n)}); $("#cliNovo").value=""; toast("Cliente adicionado"); renderClientes(); }catch(err){ toast("Não foi possível salvar"); }
+};
+
+/* ---------- dados iniciais ---------- */
+let seeding=false;
+async function doSeed(){
+  const r = await fetch("dados-iniciais.json", {cache:"no-store"}); const d = await r.json();
+  for(const c of d.clientes||[]) await saveCliente(c.nome, {cor:c.cor, obs:c.obs||""});
+  for(const it of d.agendamentos||[]) await saveItem(Object.assign({status:"pendente", criadoEm:Date.now(), temFoto:false}, it));
+}
+async function jaCarregou(){
+  if(db){ const s=await FS.getDoc(FS.doc(db,"config","seed")); return s.exists(); }
+  try{ return localStorage.getItem(LS+"-seeded")==="1"; }catch(e){ return true; }
+}
+async function marcarCarregado(){
+  if(db) await FS.setDoc(FS.doc(db,"config","seed"), {em:Date.now()});
+  else try{ localStorage.setItem(LS+"-seeded","1"); }catch(e){}
+}
+async function seedVisivel(){
+  const vazio = ready && !items.length && !Object.keys(clientes).length && (db || local);
+  $("#seedBtn").hidden = !vazio;
+  if(!vazio || seeding) return;
+  seeding=true;
+  try{ if(!(await jaCarregou())){ await doSeed(); await marcarCarregado(); toast("Agendamentos da lista carregados"); } }catch(e){}
+  seeding=false;
+}
+$("#seedBtn").onclick = async ()=>{
+  $("#seedBtn").disabled=true;
+  try{ await doSeed(); await marcarCarregado(); toast("Dados iniciais carregados"); location.hash="inicio"; }
+  catch(e){ toast("Não foi possível carregar os dados iniciais"); }
+  $("#seedBtn").disabled=false;
+};
+
+/* ---------- QR Code ---------- */
+const urlIn=$("#qrUrl");
+try{ urlIn.value = localStorage.getItem(LS+"-url") || APP_URL; }catch(e){ urlIn.value = APP_URL; }
+function drawPoster(){
+  const c=$("#poster"), g=c.getContext("2d"), W=c.width, H=c.height, url=urlIn.value.trim();
+  g.fillStyle="#fff"; g.fillRect(0,0,W,H);
+  g.fillStyle="#1b1d20"; g.fillRect(0,0,W,330);
+  g.save(); g.beginPath(); g.rect(0,330,W,40); g.clip(); for(let x=-60;x<W+60;x+=60){ g.fillStyle="#ffc61a"; g.beginPath(); g.moveTo(x,330); g.lineTo(x+30,330); g.lineTo(x+70,370); g.lineTo(x+40,370); g.fill(); } g.restore();
+  g.fillStyle="#ffc61a"; g.textAlign="center"; g.textBaseline="middle";
+  g.font='700 150px "Barlow Condensed", sans-serif'; g.fillText("HEALTH", W/2, 120);
+  g.fillStyle="#fff"; g.font='700 118px "Barlow Condensed", sans-serif'; g.fillText("AGENDAMENTOS", W/2, 245);
+  const size=900, x0=(W-size)/2, y0=470;
+  if(url && window.qrcode){
+    const q=qrcode(0,"M"); q.addData(url); q.make(); const n=q.getModuleCount(), m=size/(n+8);
+    g.fillStyle="#1b1d20";
+    for(let r=0;r<n;r++) for(let k=0;k<n;k++) if(q.isDark(r,k)) g.fillRect(Math.floor(x0+(k+4)*m), Math.floor(y0+(r+4)*m), Math.ceil(m), Math.ceil(m));
+  } else { g.fillStyle="#9aa0a6"; g.font='500 40px Barlow, sans-serif'; g.fillText(url?"Carregando gerador…":"Informe o endereço do aplicativo", W/2, y0+size/2); }
+  g.strokeStyle="#1b1d20"; g.lineWidth=8; g.strokeRect(x0-10,y0-10,size+20,size+20);
+  g.fillStyle="#1b1d20"; g.font='700 70px "Barlow Condensed", sans-serif'; g.fillText("APONTE A CÂMERA DO CELULAR", W/2, 1500);
+  g.font='500 44px Barlow, sans-serif'; g.fillStyle="#4a4f55"; g.fillText("para ver os agendamentos de hoje e amanhã", W/2, 1580);
+  g.fillStyle="#ffc61a"; g.fillRect(0,H-60,W,60);
+}
+urlIn.addEventListener("input", ()=>{ try{ localStorage.setItem(LS+"-url", urlIn.value.trim()); }catch(e){} drawPoster(); });
+$("#qrSave").onclick = async ()=>{
+  if(!urlIn.value.trim()){ toast("Informe o endereço primeiro"); return; }
+  const blob = await new Promise(r=>$("#poster").toBlob(r,"image/png"));
+  const u = URL.createObjectURL(blob), a = document.createElement("a");
+  a.href=u; a.download="health-agendamentos-qrcode.png"; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(u), 4000); toast("Cartaz baixado");
+};
+$("#qrCopy").onclick = async ()=>{ try{ await navigator.clipboard.writeText(urlIn.value.trim()); toast("Link copiado"); }catch(e){ toast("Não foi possível copiar"); } };
+
+/* ---------- abas ---------- */
+const views=["inicio","novo","todos","clientes","qrcode"];
+function route(){
+  const v = views.includes(location.hash.slice(1)) ? location.hash.slice(1) : "inicio";
+  document.querySelectorAll("section.view").forEach(s=>s.classList.toggle("on", s.id==="v-"+v));
+  document.querySelectorAll("nav.tabs a").forEach(a=>a.classList.toggle("on", a.dataset.v===v));
+  if(v==="qrcode") drawPoster();
+  if(v==="clientes") renderClientes();
+  window.scrollTo(0,0);
+}
+window.addEventListener("hashchange", route);
+resetForm(); route(); render();
+(document.fonts ? document.fonts.ready : Promise.resolve()).then(drawPoster);
+setInterval(render, 60000);
+initStore();
+}
+</script>
+</body>
+</html>

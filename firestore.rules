@@ -1,0 +1,11 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Só o usuário da equipe pode ler e gravar.
+    // Troque o e-mail abaixo se usar outro em config.js.
+    match /{document=**} {
+      allow read, write: if request.auth != null
+        && request.auth.token.email == "equipe@health-agendamentos.app";
+    }
+  }
+}
