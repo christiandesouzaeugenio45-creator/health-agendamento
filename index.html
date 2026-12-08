@@ -189,6 +189,15 @@ dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;margin:0}d
       <button class="btn ghost wide" id="qrCopy" type="button">Copiar link</button>
       <p class="note">O QR Code abre o aplicativo direto no navegador do celular. Na primeira vez a pessoa digita a senha da equipe; depois o celular lembra.</p>
       <button class="btn ghost wide" id="sair" type="button">Sair deste aparelho</button>
+      <form id="senhaF" class="grid" style="margin-top:10px;border-top:1px solid var(--line);padding-top:14px" autocomplete="off">
+        <h3 style="margin:0">Trocar a senha da equipe</h3>
+        <div class="fld"><label for="senhaAtual">Senha atual</label><input id="senhaAtual" type="password" autocomplete="current-password" required></div>
+        <div class="fld"><label for="senhaNova">Nova senha (mínimo 6 caracteres)</label><input id="senhaNova" type="password" autocomplete="new-password" minlength="6" required></div>
+        <div class="fld"><label for="senhaNova2">Repita a nova senha</label><input id="senhaNova2" type="password" autocomplete="new-password" minlength="6" required></div>
+        <span class="err" id="senhaErr"></span>
+        <button class="btn wide" id="senhaBtn" type="submit">Trocar senha</button>
+        <p class="note" style="margin:0">Os outros celulares serão desconectados e precisarão entrar com a senha nova.</p>
+      </form>
     </div>
   </div>
 </section>
@@ -287,7 +296,7 @@ async function saveCliente(nome, patch){
 let ready=false;
 function startLocal(){
   items = lsLoad(); try{ clientes = JSON.parse(localStorage.getItem(LS+"-cli")||"{}"); }catch(e){}
-  $("#modo").hidden=false; $("#sair").hidden=true; $("#sync").textContent="Só neste aparelho"; ready=true; render();
+  $("#modo").hidden=false; $("#sair").hidden=true; $("#senhaF").hidden=true; $("#sync").textContent="Só neste aparelho"; ready=true; render();
 }
 async function initStore(){
   if(local){ startLocal(); return; }
@@ -314,6 +323,23 @@ async function initStore(){
       $("#loginBtn").disabled=false;
     });
     $("#sair").onclick = async ()=>{ outSave([]); try{ localStorage.removeItem(LS+"-cache"); }catch(e){} await sb.auth.signOut({scope:"local"}); };
+    $("#senhaF").addEventListener("submit", async e=>{
+      e.preventDefault(); const err=$("#senhaErr"); err.textContent="";
+      const atual=$("#senhaAtual").value, nova=$("#senhaNova").value;
+      if(nova.length<6){ err.textContent="A nova senha precisa ter pelo menos 6 caracteres."; return; }
+      if(nova!==$("#senhaNova2").value){ err.textContent="As duas senhas novas não são iguais."; return; }
+      if(nova===atual){ err.textContent="A nova senha é igual à atual."; return; }
+      $("#senhaBtn").disabled=true;
+      try{
+        const r1 = await sb.auth.signInWithPassword({email:CFG.emailEquipe, password:atual});
+        if(r1.error){ err.textContent = semRede(r1.error) ? "Sem internet. Tente de novo." : /rate|too many/i.test(r1.error.message||"") ? "Muitas tentativas. Aguarde alguns minutos." : "Senha atual incorreta."; return; }
+        const r2 = await sb.auth.updateUser({password:nova});
+        if(r2.error){ const m=String(r2.error.code||r2.error.message||""); err.textContent = semRede(r2.error) ? "Sem internet. Tente de novo." : /weak/i.test(m) ? "Senha fraca demais. Use uma senha mais longa, com letras e números." : /same/i.test(m) ? "A nova senha é igual à atual." : "Não foi possível trocar a senha ("+m+")."; return; }
+        await sb.auth.signOut({scope:"others"}).catch(()=>{});
+        $("#senhaF").reset(); toast("Senha da equipe trocada");
+      }catch(e2){ err.textContent = semRede(e2) ? "Sem internet. Tente de novo." : "Não foi possível trocar a senha."; }
+      finally{ $("#senhaBtn").disabled=false; }
+    });
     window.addEventListener("online", ()=>{ if(db){ enviarFila().then(recarrega); status(); } });
     window.addEventListener("offline", status);
     sb.auth.onAuthStateChange((ev, session)=>{

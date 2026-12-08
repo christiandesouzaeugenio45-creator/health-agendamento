@@ -70,7 +70,7 @@ Para atualizar o app no futuro: abra o site no Netlify → aba **Deploys** → a
 
 **E se a internet do barracão cair?** Com o site já aberto, ele continua mostrando o último que carregou, e agendamentos e clientes salvos sem internet são enviados assim que a conexão voltar. Fotos precisam de internet para salvar.
 
-**Como trocar a senha da equipe?** Supabase → Authentication → Users → clique no usuário da equipe → altere a senha (ou apague e crie de novo com a nova senha). Depois, toque em **Sair deste aparelho** na aba QR Code dos celulares e entre de novo.
+**Como trocar a senha da equipe?** Pelo próprio app: aba **QR Code → Trocar a senha da equipe**. Digite a senha atual e a nova; os outros celulares são desconectados e entram de novo com a senha nova. Se ninguém lembrar a senha atual: Supabase → Authentication → Users → apague o usuário da equipe e crie de novo com a nova senha (os dados não se perdem).
 
 **As fotos ficam onde?** No próprio banco, já reduzidas (cerca de 100 KB cada), carregadas só quando você abre o agendamento.
 
