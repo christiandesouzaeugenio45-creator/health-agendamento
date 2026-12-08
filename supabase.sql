@@ -52,3 +52,78 @@ begin
     alter publication supabase_realtime add table public.clientes;
   end if;
 end $$;
+
+-- ============================================================
+-- Senha da equipe: só o administrador troca.
+-- A troca pelo app pede a senha do administrador, guardada só
+-- como hash (bcrypt) numa tabela que ninguém do app consegue ler.
+-- Para criar ou mudar a senha do administrador, rode no SQL Editor:
+--   select public.definir_admin('SENHA DO ADMINISTRADOR');
+-- Para definir a senha da equipe direto pelo SQL Editor:
+--   select public.definir_senha_equipe('NOVA SENHA DA EQUIPE');
+-- (não grave essas senhas em nenhum arquivo deste repositório)
+-- ============================================================
+create extension if not exists pgcrypto with schema extensions;
+
+create table if not exists public.admin (
+  id         int primary key default 1 check (id = 1),
+  senha_hash text not null
+);
+alter table public.admin enable row level security;
+revoke all on public.admin from anon, authenticated;
+
+create or replace function public.definir_admin(senha text) returns void
+language plpgsql security definer set search_path = public, extensions as $$
+begin
+  if length(coalesce(senha,'')) < 6 then raise exception 'A senha do administrador precisa ter pelo menos 6 caracteres'; end if;
+  insert into public.admin(id, senha_hash) values (1, extensions.crypt(senha, extensions.gen_salt('bf')))
+  on conflict (id) do update set senha_hash = excluded.senha_hash;
+end $$;
+
+create or replace function public.definir_senha_equipe(nova text) returns void
+language plpgsql security definer set search_path = public, extensions, auth as $$
+declare uid uuid;
+begin
+  if length(coalesce(nova,'')) < 6 then raise exception 'A senha precisa ter pelo menos 6 caracteres'; end if;
+  select id into uid from auth.users where email = 'equipe@health-agendamentos.app';
+  if uid is null then raise exception 'Usuário da equipe não encontrado em Authentication → Users'; end if;
+  perform set_config('health.troca_admin', '1', true);
+  update auth.users set encrypted_password = extensions.crypt(nova, extensions.gen_salt('bf')), updated_at = now() where id = uid;
+  -- desconecta todos os celulares: entram de novo com a senha nova
+  delete from auth.refresh_tokens where user_id = uid::text;
+  delete from auth.sessions where user_id = uid;
+end $$;
+
+create or replace function public.trocar_senha_equipe(senha_admin text, nova text) returns text
+language plpgsql security definer set search_path = public, extensions as $$
+declare h text;
+begin
+  if not public.eh_equipe() then return 'nao_autorizado'; end if;
+  select senha_hash into h from public.admin where id = 1;
+  if h is null then return 'sem_admin'; end if;
+  if extensions.crypt(coalesce(senha_admin,''), h) <> h then perform pg_sleep(1); return 'admin_incorreta'; end if;
+  if length(coalesce(nova,'')) < 6 then return 'curta'; end if;
+  perform public.definir_senha_equipe(nova);
+  return 'ok';
+end $$;
+
+revoke all on function public.definir_admin(text) from public, anon, authenticated;
+revoke all on function public.definir_senha_equipe(text) from public, anon, authenticated;
+revoke all on function public.trocar_senha_equipe(text, text) from public, anon;
+grant execute on function public.trocar_senha_equipe(text, text) to authenticated;
+
+-- Impede que a senha da equipe seja trocada por fora desta função
+-- (por exemplo, alguém da equipe usando o próprio login para mudá-la).
+create or replace function public.bloqueia_troca_senha_equipe() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if new.email = 'equipe@health-agendamentos.app'
+     and new.encrypted_password is distinct from old.encrypted_password
+     and coalesce(current_setting('health.troca_admin', true), '') <> '1' then
+    raise exception 'Só o administrador pode trocar a senha da equipe';
+  end if;
+  return new;
+end $$;
+drop trigger if exists bloqueia_troca_senha_equipe on auth.users;
+create trigger bloqueia_troca_senha_equipe before update on auth.users
+  for each row execute function public.bloqueia_troca_senha_equipe();

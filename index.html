@@ -213,12 +213,13 @@ try{ const c=localStorage.getItem("health-agend-v1-cor"); if(/^#[0-9a-f]{6}$/i.t
   </div>
             <form id="senhaF" class="cfg" autocomplete="off">
         <h3>Trocar a senha da equipe</h3>
-        <div class="fld"><label for="senhaAtual">Senha atual</label><input id="senhaAtual" type="password" autocomplete="current-password" required></div>
-        <div class="fld"><label for="senhaNova">Nova senha (mínimo 6 caracteres)</label><input id="senhaNova" type="password" autocomplete="new-password" minlength="6" required></div>
+        <p class="hint" style="margin:0">Só o administrador pode trocar: é preciso digitar a senha do administrador.</p>
+        <div class="fld"><label for="senhaAdmin">Senha do administrador</label><input id="senhaAdmin" type="password" autocomplete="off" required></div>
+        <div class="fld"><label for="senhaNova">Nova senha da equipe (mínimo 6 caracteres)</label><input id="senhaNova" type="password" autocomplete="new-password" minlength="6" required></div>
         <div class="fld"><label for="senhaNova2">Repita a nova senha</label><input id="senhaNova2" type="password" autocomplete="new-password" minlength="6" required></div>
         <span class="err" id="senhaErr"></span>
         <button class="btn wide" id="senhaBtn" type="submit">Trocar senha</button>
-        <p class="note" style="margin:0">Os outros celulares serão desconectados e precisarão entrar com a senha nova.</p>
+        <p class="note" style="margin:0">Todos os celulares, inclusive este, serão desconectados e precisarão entrar com a senha nova.</p>
       </form>
   <div class="cfg" id="cfgSair">
     <h3>Este aparelho</h3>
@@ -349,18 +350,20 @@ async function initStore(){
     $("#sair").onclick = async ()=>{ outSave([]); try{ localStorage.removeItem(LS+"-cache"); }catch(e){} await sb.auth.signOut({scope:"local"}); };
     $("#senhaF").addEventListener("submit", async e=>{
       e.preventDefault(); const err=$("#senhaErr"); err.textContent="";
-      const atual=$("#senhaAtual").value, nova=$("#senhaNova").value;
+      const admin=$("#senhaAdmin").value, nova=$("#senhaNova").value;
+      if(!admin){ err.textContent="Digite a senha do administrador."; return; }
       if(nova.length<6){ err.textContent="A nova senha precisa ter pelo menos 6 caracteres."; return; }
       if(nova!==$("#senhaNova2").value){ err.textContent="As duas senhas novas não são iguais."; return; }
-      if(nova===atual){ err.textContent="A nova senha é igual à atual."; return; }
       $("#senhaBtn").disabled=true;
       try{
-        const r1 = await sb.auth.signInWithPassword({email:CFG.emailEquipe, password:atual});
-        if(r1.error){ err.textContent = semRede(r1.error) ? "Sem internet. Tente de novo." : /rate|too many/i.test(r1.error.message||"") ? "Muitas tentativas. Aguarde alguns minutos." : "Senha atual incorreta."; return; }
-        const r2 = await sb.auth.updateUser({password:nova});
-        if(r2.error){ const m=String(r2.error.code||r2.error.message||""); err.textContent = semRede(r2.error) ? "Sem internet. Tente de novo." : /weak/i.test(m) ? "Senha fraca demais. Use uma senha mais longa, com letras e números." : /same/i.test(m) ? "A nova senha é igual à atual." : "Não foi possível trocar a senha ("+m+")."; return; }
-        await sb.auth.signOut({scope:"others"}).catch(()=>{});
-        $("#senhaF").reset(); toast("Senha da equipe trocada");
+        const {data, error} = await sb.rpc("trocar_senha_equipe", {senha_admin:admin, nova});
+        if(error){ const m=String(error.code||error.message||""); err.textContent = semRede(error) ? "Sem internet. Tente de novo." : /PGRST202|function|not find/i.test(m+error.message) ? "Falta rodar o supabase.sql atualizado no Supabase (veja o LEIA-ME)." : "Não foi possível trocar a senha ("+m+")."; return; }
+        if(data==="admin_incorreta"){ err.textContent="Senha do administrador incorreta."; return; }
+        if(data==="sem_admin"){ err.textContent="A senha do administrador ainda não foi criada no Supabase (veja o LEIA-ME)."; return; }
+        if(data==="curta"){ err.textContent="A nova senha precisa ter pelo menos 6 caracteres."; return; }
+        if(data!=="ok"){ err.textContent="Não foi possível trocar a senha."; return; }
+        $("#senhaF").reset(); toast("Senha da equipe trocada. Entre com a senha nova.");
+        outSave([]); await sb.auth.signOut({scope:"local"}).catch(()=>{});
       }catch(e2){ err.textContent = semRede(e2) ? "Sem internet. Tente de novo." : "Não foi possível trocar a senha."; }
       finally{ $("#senhaBtn").disabled=false; }
     });
