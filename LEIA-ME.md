@@ -4,31 +4,30 @@ São 3 etapas, umas 20 minutos no total, tudo gratuito. Faça pelo computador.
 
 ---
 
-## Etapa 1 — Criar o banco de dados (Firebase)
+## Etapa 1 — Criar o banco de dados (Supabase)
 
-1. Entre em **https://console.firebase.google.com** com uma conta Google (pode ser a da empresa).
-2. Clique em **Criar um projeto** → nome: `health-agendamentos` → pode desativar o Google Analytics → **Criar projeto**.
-3. **Criar o banco:**
-   - No menu da esquerda: **Criação → Firestore Database → Criar banco de dados**.
-   - Local: **southamerica-east1 (São Paulo)**.
-   - Escolha **Iniciar no modo de produção** → **Criar**.
-4. **Colocar as regras de segurança:**
-   - Ainda no Firestore, abra a aba **Regras**.
-   - Apague o que estiver lá e cole todo o conteúdo do arquivo `firestore.rules` desta pasta.
-   - Clique em **Publicar**.
-5. **Criar o login da equipe:**
-   - Menu **Criação → Authentication → Vamos começar**.
-   - Em **Método de login**, escolha **E-mail/senha** → ative a primeira opção → **Salvar**.
-   - Aba **Usuários → Adicionar usuário**:
+1. Entre em **https://supabase.com/dashboard** e crie uma conta grátis (pode entrar com o GitHub ou com e-mail).
+2. Clique em **New project**:
+   - Nome: `health-agendamentos`
+   - Senha do banco: gere uma e guarde (o app não usa, mas o Supabase pede).
+   - Região: **South America (São Paulo)**.
+   - **Create new project** e espere 1–2 minutos.
+3. **Criar as tabelas e as regras de segurança:**
+   - No menu da esquerda: **SQL Editor → New query**.
+   - Cole todo o conteúdo do arquivo `supabase.sql` desta pasta e clique em **Run**. Deve aparecer "Success".
+4. **Criar o login da equipe:**
+   - Menu **Authentication → Users → Add user → Create new user**.
      - E-mail: `equipe@health-agendamentos.app` (não precisa existir de verdade)
      - Senha: a senha que a equipe vai digitar (mínimo 6 caracteres)
-6. **Pegar as chaves do app:**
-   - Clique na engrenagem ⚙ ao lado de "Visão geral do projeto" → **Configurações do projeto**.
-   - Lá embaixo, em "Seus apps", clique no ícone **</>** (Web) → apelido `health` → **Registrar app**.
-   - Vai aparecer um bloco `const firebaseConfig = { apiKey: "...", ... }`.
-   - Abra o arquivo **`config.js`** desta pasta no Bloco de Notas e copie cada valor para o campo com o mesmo nome. Salve o arquivo.
+     - Deixe marcado **Auto Confirm User**.
+   - Em **Authentication → Sign In / Providers**, desative **Allow new users to sign up** (assim ninguém cria conta por conta própria).
+5. **Pegar as chaves do app:**
+   - Menu **Project Settings → API** (ou **Data API / API Keys**).
+   - Copie a **Project URL** (algo como `https://abcdefgh.supabase.co`) e a chave **anon** / **publishable**.
+   - Abra o arquivo **`config.js`** desta pasta e cole nos campos `url` e `anonKey`. Salve.
+   - **Nunca** use a chave `service_role` / `secret` no `config.js`.
 
-> Se quiser usar outro e-mail para a equipe, troque nos dois lugares: `config.js` (emailEquipe) e `firestore.rules`.
+> Se quiser usar outro e-mail para a equipe, troque nos dois lugares: `config.js` (emailEquipe) e `supabase.sql` (função `eh_equipe`), e rode o SQL de novo.
 
 ## Etapa 2 — Site no ar
 
@@ -40,7 +39,7 @@ O site é publicado automaticamente a partir da branch `main`:
 
 Toda alteração enviada para a `main` (inclusive o `config.js` preenchido) aparece no site em 1–2 minutos.
 
-> Atenção: este repositório é **público**. As chaves do Firebase podem ficar no `config.js` (elas não são secretas; quem protege os dados são as regras do `firestore.rules` e a senha da equipe), mas **nunca** coloque senhas nem dados de clientes nos arquivos.
+> Atenção: este repositório é **público**. A URL e a chave anon do Supabase podem ficar no `config.js` (elas não são secretas; quem protege os dados são as regras do `supabase.sql` e a senha da equipe), mas **nunca** coloque senhas nem dados de clientes nos arquivos.
 
 ### Opção B — Netlify
 
@@ -67,11 +66,11 @@ Para atualizar o app no futuro: abra o site no Netlify → aba **Deploys** → a
 
 ## Perguntas comuns
 
-**Precisa pagar algo?** Não. O plano gratuito do Firebase (Spark) e do Netlify sobram para esse uso.
+**Precisa pagar algo?** Não. O plano gratuito do Supabase e o GitHub Pages sobram para esse uso. Atenção: no plano gratuito o Supabase pausa o projeto depois de 7 dias sem nenhum acesso; é só entrar no painel e clicar em **Restore**.
 
-**E se a internet do barracão cair?** Com o site já aberto, ele continua mostrando o último que carregou, e o que for salvo sem internet é enviado assim que a conexão voltar.
+**E se a internet do barracão cair?** Com o site já aberto, ele continua mostrando o último que carregou, e agendamentos e clientes salvos sem internet são enviados assim que a conexão voltar. Fotos precisam de internet para salvar.
 
-**Como trocar a senha da equipe?** Firebase → Authentication → Usuários → menu ⋮ do usuário → *Redefinir senha* (ou apagar e criar de novo com a nova senha). Depois, toque em **Sair deste aparelho** na aba QR Code dos celulares e entre de novo.
+**Como trocar a senha da equipe?** Supabase → Authentication → Users → clique no usuário da equipe → altere a senha (ou apague e crie de novo com a nova senha). Depois, toque em **Sair deste aparelho** na aba QR Code dos celulares e entre de novo.
 
 **As fotos ficam onde?** No próprio banco, já reduzidas (cerca de 100 KB cada), carregadas só quando você abre o agendamento.
 
@@ -82,9 +81,9 @@ Para atualizar o app no futuro: abra o site no Netlify → aba **Deploys** → a
 | Arquivo | Para que serve |
 |---|---|
 | `index.html` | O aplicativo |
-| `config.js` | **Onde você cola as chaves do Firebase** |
-| `firestore.rules` | Regras de segurança para colar no Firebase |
+| `config.js` | **Onde você cola a URL e a chave do Supabase** |
+| `supabase.sql` | Tabelas e regras de segurança para rodar no SQL Editor do Supabase |
 | `dados-iniciais.json` | Agendamentos e clientes carregados no primeiro acesso (vazio nesta versão) |
 | `icons/` | Ícone que aparece na aba do navegador |
-| `vendor/` | Bibliotecas do Firebase e do QR Code, incluídas para não depender de outros sites |
+| `vendor/` | Bibliotecas do Supabase e do QR Code, incluídas para não depender de outros sites |
 | `netlify.toml` | Faz o Netlify sempre entregar a versão mais nova |

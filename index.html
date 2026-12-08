@@ -118,7 +118,7 @@ dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;margin:0}d
   <span class="err" id="loginErr"></span>
   <button class="btn" type="submit" id="loginBtn">Entrar</button>
 </form></div>
-<div class="modo" id="modo" hidden>Modo de teste: o Firebase ainda não foi configurado, então os dados ficam só neste aparelho. Veja o LEIA-ME.</div>
+<div class="modo" id="modo" hidden>Modo de teste: o Supabase ainda não foi configurado, então os dados ficam só neste aparelho. Veja o LEIA-ME.</div>
 <header class="top"><span class="stripe" aria-hidden="true"></span><h1>HEALTH AGENDAMENTOS</h1><span class="sync" id="sync">Conectando…</span></header>
 <nav class="tabs" aria-label="Abas">
   <a href="#inicio" data-v="inicio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Agendado</a>
@@ -224,34 +224,64 @@ function corDe(nome){ const c=clientes[keyOf(nome)]; if(c && hexOk(c.cor)) retur
 const txtOn = hex => { const n=parseInt(hex.slice(1),16), r=n>>16, g=(n>>8)&255, b=n&255; return (r*299+g*587+b*114)/1000>150?"#17191c":"#ffffff"; };
 const ccStyle = nome => { const c=corDe(nome); return `--cc:${c};--ct:${txtOn(c)}`; };
 const obsDe = nome => String((clientes[keyOf(nome)]||{}).obs||"");
-let fotoMudou = false, items = [], db = null, FS = null, editingId = null, foto = null, toastT;
+let fotoMudou = false, items = [], db = null, editingId = null, foto = null, toastT;
 
 function toast(msg){ const t=$("#toast"); t.textContent=msg; t.style.display="block"; clearTimeout(toastT); toastT=setTimeout(()=>t.style.display="none",2600); }
 
 /* ---------- armazenamento ---------- */
 const LS="health-agend-v1";
-const local = !(CFG.firebase && CFG.firebase.apiKey);
+const SB = CFG.supabase || {};
+const local = !(SB.url && SB.anonKey);
 function lsLoad(){ try{ return JSON.parse(localStorage.getItem(LS)||"[]"); }catch(e){ return []; } }
 function lsSave(){ try{ localStorage.setItem(LS, JSON.stringify(items)); }catch(e){} }
+/* Cópia do último estado do servidor, para abrir sem internet */
+function cacheSave(){ try{ localStorage.setItem(LS+"-cache", JSON.stringify({items, clientes})); }catch(e){} }
+function cacheLoad(){ try{ const c=JSON.parse(localStorage.getItem(LS+"-cache")||"null"); if(c){ items=c.items||[]; clientes=c.clientes||{}; } }catch(e){} }
+/* Fila de gravações feitas sem internet: enviadas quando a conexão volta */
+const OUT=LS+"-fila";
+function outLoad(){ try{ return JSON.parse(localStorage.getItem(OUT)||"[]"); }catch(e){ return []; } }
+function outSave(q){ try{ localStorage.setItem(OUT, JSON.stringify(q)); }catch(e){} }
+const semRede = err => !navigator.onLine || /fetch|network|Failed to fetch|Load failed/i.test(String(err && (err.message||err)));
+async function sbExec(op){
+  const {table, kind, id, row} = op;
+  const q = kind==="del" ? db.from(table).delete().eq("id", id) : db.from(table).upsert(row);
+  const {error} = await q; if(error) throw error;
+}
+async function grava(op){
+  try{ await sbExec(op); }
+  catch(err){ if(!semRede(err)) throw err; const q=outLoad().filter(o=>!(o.table===op.table && o.id===op.id)); q.push(op); outSave(q); $("#sync").textContent="Sem internet · será enviado quando voltar"; }
+}
+let enviando=false;
+async function enviarFila(){
+  if(!db || enviando) return; enviando=true;
+  try{ let q=outLoad(); while(q.length){ await sbExec(q[0]); q.shift(); outSave(q); } }
+  catch(e){}
+  enviando=false;
+}
+function aplicaLocal(table, kind, id, val){
+  if(table==="agendamentos"){ items = items.filter(x=>x.id!==id); if(kind!=="del") items.push(val); }
+  else if(table==="clientes"){ if(kind==="del") delete clientes[id]; else clientes[id]=val; }
+  cacheSave(); render();
+}
 async function saveItem(it){
-  if(db){ await FS.setDoc(FS.doc(db,"agendamentos",it.id), it); }
+  if(db){ aplicaLocal("agendamentos","put",it.id,it); await grava({table:"agendamentos", kind:"put", id:it.id, row:{id:it.id, dados:it}}); }
   else { items = items.filter(x=>x.id!==it.id).concat(it); lsSave(); render(); }
 }
 async function removeItem(id){
-  if(db){ await FS.deleteDoc(FS.doc(db,"agendamentos",id)); await FS.deleteDoc(FS.doc(db,"fotos",id)).catch(()=>{}); }
+  if(db){ aplicaLocal("agendamentos","del",id); await grava({table:"agendamentos", kind:"del", id}); await grava({table:"fotos", kind:"del", id}).catch(()=>{}); }
   else { items = items.filter(x=>x.id!==id); lsSave(); try{ localStorage.removeItem(LS+"-foto-"+id); }catch(e){} render(); }
 }
 async function getFoto(id){
-  if(db){ const s=await FS.getDoc(FS.doc(db,"fotos",id)); return s.exists() ? (s.data().img||"") : ""; }
+  if(db){ const {data, error} = await db.from("fotos").select("img").eq("id", id).maybeSingle(); if(error) throw error; return data ? (data.img||"") : ""; }
   try{ return localStorage.getItem(LS+"-foto-"+id)||""; }catch(e){ return ""; }
 }
 async function putFoto(id, img){
-  if(db){ if(img) await FS.setDoc(FS.doc(db,"fotos",id), {img, em:Date.now()}); else await FS.deleteDoc(FS.doc(db,"fotos",id)); return; }
+  if(db){ const {error} = img ? await db.from("fotos").upsert({id, img, em:Date.now()}) : await db.from("fotos").delete().eq("id", id); if(error) throw error; return; }
   try{ if(img) localStorage.setItem(LS+"-foto-"+id, img); else localStorage.removeItem(LS+"-foto-"+id); }catch(e){ throw new Error("Sem espaço para a foto"); }
 }
 async function saveCliente(nome, patch){
   const k=keyOf(nome), c=Object.assign({}, clientes[k]||{}, patch, {nome:String(nome).toUpperCase(), atualizadoEm:Date.now()});
-  if(db){ await FS.setDoc(FS.doc(db,"clientes",k), c); }
+  if(db){ aplicaLocal("clientes","put",k,c); await grava({table:"clientes", kind:"put", id:k, row:{id:k, dados:c}}); }
   else { clientes[k]=c; try{ localStorage.setItem(LS+"-cli", JSON.stringify(clientes)); }catch(e){} render(); }
 }
 let ready=false;
@@ -262,34 +292,49 @@ function startLocal(){
 async function initStore(){
   if(local){ startLocal(); return; }
   try{
-    const M = await import("./vendor/firebase.js"), A = M, Au = M, F = M;
-    FS = F;
-    const app = A.initializeApp(CFG.firebase);
-    const auth = Au.getAuth(app);
-    let fdb; try{ fdb = F.initializeFirestore(app, {localCache: F.persistentLocalCache({tabManager: F.persistentMultipleTabManager()})}); }catch(e){ fdb = F.getFirestore(app); }
-    let unsubs=[];
+    const M = await import("./vendor/supabase.js");
+    const sb = M.createClient(SB.url, SB.anonKey, {auth:{persistSession:true, autoRefreshToken:true}});
+    let canal=null, logado=false;
+    const status = ()=>{ $("#sync").textContent = !navigator.onLine ? "Sem internet · mostrando o último salvo" : outLoad().length ? "Enviando alterações…" : "Equipe sincronizada"; };
+    async function carregar(){
+      const [a, c] = await Promise.all([db.from("agendamentos").select("id,dados"), db.from("clientes").select("id,dados")]);
+      if(a.error || c.error) throw (a.error || c.error);
+      items = a.data.map(r=>Object.assign({}, r.dados, {id:r.id}));
+      const m={}; c.data.forEach(r=>{ m[r.id]=r.dados; }); clientes=m;
+      /* gravações ainda na fila continuam valendo por cima do servidor */
+      outLoad().forEach(o=>{ if(o.table==="agendamentos"){ items=items.filter(x=>x.id!==o.id); if(o.kind!=="del") items.push(o.row.dados); } else if(o.table==="clientes"){ if(o.kind==="del") delete m[o.id]; else m[o.id]=o.row.dados; } });
+      ready=true; cacheSave(); status(); render();
+    }
+    let recarregaT;
+    const recarrega = ()=>{ clearTimeout(recarregaT); recarregaT=setTimeout(()=>carregar().catch(()=>status()),150); };
     $("#loginF").addEventListener("submit", async e=>{
       e.preventDefault(); $("#loginErr").textContent=""; $("#loginBtn").disabled=true;
-      try{ await Au.signInWithEmailAndPassword(auth, CFG.emailEquipe, $("#senha").value); $("#senha").value=""; }
-      catch(err){ const c=(err&&err.code)||""; $("#loginErr").textContent = /network/i.test(c) ? "Sem internet. Tente de novo." : /invalid-credential|wrong-password|user-not-found|invalid-login|missing-password|invalid-email/.test(c) ? "Senha incorreta." : /too-many/.test(c) ? "Muitas tentativas. Aguarde alguns minutos." : "Não foi possível entrar ("+c+"). Confira a configuração do Firebase."; }
+      try{ const {error} = await sb.auth.signInWithPassword({email:CFG.emailEquipe, password:$("#senha").value}); if(error) throw error; $("#senha").value=""; }
+      catch(err){ const m=String((err&&(err.code||err.message))||""); $("#loginErr").textContent = semRede(err) ? "Sem internet. Tente de novo." : /invalid|credentials|password/i.test(m) ? "Senha incorreta." : /rate|too many/i.test(m) ? "Muitas tentativas. Aguarde alguns minutos." : "Não foi possível entrar ("+m+"). Confira a configuração do Supabase."; }
       $("#loginBtn").disabled=false;
     });
-    $("#sair").onclick = async ()=>{ await Au.signOut(auth); };
-    Au.onAuthStateChanged(auth, user=>{
-      unsubs.forEach(u=>u()); unsubs=[];
-      if(!user){ db=null; items=[]; clientes={}; render(); $("#login").classList.add("on"); setTimeout(()=>$("#senha").focus(),50); $("#sync").textContent="Desconectado"; return; }
-      $("#login").classList.remove("on"); db=fdb; $("#sync").textContent="Conectando…";
-      unsubs.push(F.onSnapshot(F.collection(fdb,"agendamentos"), {includeMetadataChanges:true}, snap=>{
-        items = snap.docs.map(d=>Object.assign({}, d.data(), {id:d.id}));
-        ready = !snap.metadata.fromCache || ready;
-        $("#sync").textContent = snap.metadata.fromCache ? "Sem internet · mostrando o último salvo" : "Equipe sincronizada";
-        render();
-      }, err=>{ $("#sync").textContent="Erro ao ler os dados"; }));
-      unsubs.push(F.onSnapshot(F.collection(fdb,"clientes"), snap=>{
-        const m={}; snap.docs.forEach(d=>{ m[d.id]=d.data(); }); clientes=m; render();
-      }, err=>{}));
+    $("#sair").onclick = async ()=>{ outSave([]); try{ localStorage.removeItem(LS+"-cache"); }catch(e){} await sb.auth.signOut({scope:"local"}); };
+    window.addEventListener("online", ()=>{ if(db){ enviarFila().then(recarrega); status(); } });
+    window.addEventListener("offline", status);
+    sb.auth.onAuthStateChange((ev, session)=>{
+      const user = session && session.user;
+      if(!user){
+        logado=false; if(canal){ sb.removeChannel(canal); canal=null; }
+        db=null; items=[]; clientes={}; render(); $("#login").classList.add("on"); setTimeout(()=>$("#senha").focus(),50); $("#sync").textContent="Desconectado"; return;
+      }
+      if(logado) return; logado=true;
+      $("#login").classList.remove("on"); db=sb; $("#sync").textContent="Conectando…";
+      cacheLoad(); render();
+      /* fora do callback de auth, como o Supabase recomenda */
+      setTimeout(async ()=>{
+        canal = sb.channel("equipe")
+          .on("postgres_changes", {event:"*", schema:"public", table:"agendamentos"}, recarrega)
+          .on("postgres_changes", {event:"*", schema:"public", table:"clientes"}, recarrega)
+          .subscribe(st=>{ if(st==="SUBSCRIBED") recarrega(); });
+        await enviarFila(); carregar().catch(()=>status());
+      },0);
     });
-  }catch(e){ $("#sync").textContent="Não foi possível carregar o Firebase"; toast("Erro ao conectar. Verifique a internet."); }
+  }catch(e){ $("#sync").textContent="Não foi possível carregar o Supabase"; toast("Erro ao conectar. Verifique a internet."); }
 }
 
 /* ---------- render ---------- */
@@ -490,11 +535,11 @@ async function doSeed(){
   for(const it of d.agendamentos||[]) await saveItem(Object.assign({status:"pendente", criadoEm:Date.now(), temFoto:false}, it));
 }
 async function jaCarregou(){
-  if(db){ const s=await FS.getDoc(FS.doc(db,"config","seed")); return s.exists(); }
+  if(db){ const {data, error} = await db.from("config").select("id").eq("id","seed").maybeSingle(); if(error) throw error; return !!data; }
   try{ return localStorage.getItem(LS+"-seeded")==="1"; }catch(e){ return true; }
 }
 async function marcarCarregado(){
-  if(db) await FS.setDoc(FS.doc(db,"config","seed"), {em:Date.now()});
+  if(db){ const {error} = await db.from("config").upsert({id:"seed", dados:{em:Date.now()}}); if(error) throw error; }
   else try{ localStorage.setItem(LS+"-seeded","1"); }catch(e){}
 }
 async function seedVisivel(){

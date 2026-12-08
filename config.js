@@ -1,19 +1,17 @@
 /* ============================================================
    CONFIGURAÇÃO DO HEALTH AGENDAMENTOS
-   Cole aqui os dados do seu projeto Firebase (veja o LEIA-ME).
-   Enquanto apiKey estiver vazio, o app funciona em "modo de teste",
-   salvando só no aparelho.
+   Cole aqui os dados do seu projeto Supabase (veja o LEIA-ME).
+   Enquanto url ou anonKey estiverem vazios, o app funciona em
+   "modo de teste", salvando só no aparelho.
    ============================================================ */
 window.HEALTH_CONFIG = {
-  firebase: {
-    apiKey: "",
-    authDomain: "",
-    projectId: "",
-    storageBucket: "",
-    messagingSenderId: "",
-    appId: ""
+  supabase: {
+    // Project Settings → API → Project URL  (ex.: https://abcdefgh.supabase.co)
+    url: "",
+    // Project Settings → API → chave "anon" / "publishable" (NUNCA a service_role / secret)
+    anonKey: ""
   },
-  // E-mail do usuário único da equipe, criado no Firebase (Authentication).
+  // E-mail do usuário único da equipe, criado no Supabase (Authentication → Users).
   // A equipe digita só a senha no app.
   emailEquipe: "equipe@health-agendamentos.app"
 };
