@@ -158,6 +158,7 @@ try{ const c=localStorage.getItem("health-agend-v1-cor"); if(/^#[0-9a-f]{6}$/i.t
 <section class="view" id="v-pendentes">
   <div class="dayhead"><h2>Pendentes</h2><span class="when" id="pendTxt"></span></div>
   <p class="hint" style="margin-top:0">Agendamentos que ainda não têm dia de rota. Escolha o dia e toque em <b>Marcar dia</b>: o agendamento sai daqui e vai para a aba Agendado.</p>
+  <div class="toolbar"><input id="pendQ" type="search" inputmode="numeric" maxlength="6" placeholder="Procurar pelo número do pedido" autocomplete="off" aria-label="Procurar pelo número do pedido"></div>
   <div class="grid" id="pendList"></div>
 </section>
 
@@ -443,7 +444,7 @@ function render(){
   }).join("");
   $("#semDataBox").innerHTML = sem.length ? `<div class="sec"><h3>Sem dia de rota</h3><span class="badge red">${sem.length} ${sem.length===1?"pendente":"pendentes"}</span></div><a class="btn ghost wide" href="#pendentes">Ver na aba Pendentes</a>` : "";
   $("#pendN").hidden = !sem.length; $("#pendN").textContent = sem.length;
-  renderPend(sem);
+  renderPend();
   renderAll();
   const uniq = k => [...new Set(items.map(i=>i[k]).filter(Boolean))].sort();
   if(location.hash==="#clientes") renderClientes();
@@ -452,16 +453,30 @@ function render(){
   $("#dlCli").innerHTML = uniq("cliente").map(v=>`<option value="${esc(v)}">`).join("");
   $("#dlCid").innerHTML = uniq("cidade").map(v=>`<option value="${esc(v)}">`).join("");
 }
-function renderPend(sem){
+function renderPend(){
   const box=$("#pendList"); if(box.contains(document.activeElement) && document.activeElement.type==="date") return;
-  const lst=sem.slice().sort((a,b)=>(a.criadoEm||0)-(b.criadoEm||0));
-  $("#pendTxt").textContent = lst.length ? `${lst.length} sem dia · ${lst.reduce((s,i)=>s+(Number(i.volumes)||0),0)} vol.` : "";
+  const sem=items.filter(i=>i.status!=="expedido" && !i.data).sort((a,b)=>(a.criadoEm||0)-(b.criadoEm||0));
+  $("#pendTxt").textContent = sem.length ? `${sem.length} sem dia · ${sem.reduce((s,i)=>s+(Number(i.volumes)||0),0)} vol.` : "";
+  const q=$("#pendQ").value.replace(/\D/g,"");
+  const lst = q ? sem.filter(i=>String(i.pedido||"").includes(q)) : sem;
+  if(q && !lst.length){
+    const outros=items.filter(i=>String(i.pedido||"").includes(q)).sort(byDate);
+    box.innerHTML = outros.length
+      ? `<div class="empty">Nenhum pendente com o pedido <b>${esc(q)}</b>. Ele já tem data agendada para a rota ou já foi expedido:</div>${outros.map(i=>card(i,"")).join("")}`
+      : q.length===6
+        ? `<div class="empty">Nenhum registro do pedido <b>${esc(q)}</b>.</div><button type="button" class="btn wide" data-addnota="${esc(q)}">Adicionar nota do pedido ${esc(q)}</button>`
+        : `<div class="empty">Nenhum pedido com <b>${esc(q)}</b>. Digite os 6 números para poder adicionar a nota.</div>`;
+    return;
+  }
   box.innerHTML = lst.length ? lst.map(i=>`<div class="pend" data-pid="${esc(i.id)}" style="${ccStyle(i.cliente)}">${card(i,"")}
     <div class="dia"><button type="button" class="btn ghost" data-q="${today()}">Hoje</button><button type="button" class="btn ghost" data-q="${tomorrow()}">Amanhã</button>
       <input type="date" min="${today()}" aria-label="Dia da rota do pedido ${esc(i.pedido)}"><button type="button" class="btn" data-marcar>Marcar dia</button></div></div>`).join("")
     : `<div class="empty">Nenhum agendamento pendente. Todos já têm dia de rota.</div>`;
 }
+$("#pendQ").addEventListener("input", ()=>{ const q=$("#pendQ"); q.value=q.value.replace(/\D/g,"").slice(0,6); renderPend(); });
 $("#pendList").addEventListener("click", async e=>{
+  const add=e.target.closest("[data-addnota]");
+  if(add){ const ped=add.dataset.addnota; resetForm(); F.pedido.value=ped; $("#pendQ").value=""; location.hash="novo"; setTimeout(()=>F.cliente.focus(),50); toast("Preencha os dados do pedido "+ped); return; }
   const row=e.target.closest(".pend"); if(!row) return;
   const q=e.target.closest("[data-q]"), m=e.target.closest("[data-marcar]"); if(!q && !m) return;
   e.stopPropagation();
