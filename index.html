@@ -60,7 +60,9 @@ section.view{display:none}section.view.on{display:block}
 .cliRow{background:var(--card);border:1px solid var(--line);border-left:10px solid var(--cc);border-radius:10px;padding:14px 16px;display:grid;gap:10px}
 .cliRow .hd{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .cliRow .hd h3{font-size:24px}
-.sw{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.sw{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px}.sw[hidden]{display:none}
+.corBtn{margin-left:auto;width:40px;height:40px;flex:none;border-radius:8px;background:var(--cc);border:3px solid var(--card);box-shadow:0 0 0 2px var(--line);cursor:pointer;padding:0}
+.corBtn[aria-expanded=true]{box-shadow:0 0 0 3px var(--ink)}
 .sw button{width:38px;height:38px;border-radius:50%;border:3px solid var(--card);box-shadow:0 0 0 2px var(--line);cursor:pointer;padding:0}
 .sw button.on{box-shadow:0 0 0 3px var(--ink)}
 .sw input[type=color]{width:54px;height:40px;min-height:40px;padding:2px;cursor:pointer}
@@ -196,7 +198,7 @@ try{ const c=localStorage.getItem("health-agend-v1-cor"); if(/^#[0-9a-f]{6}$/i.t
 
 <section class="view" id="v-clientes">
   <div class="dayhead"><h2>Clientes</h2></div>
-  <p class="hint" style="margin-top:0">Escolha a cor de cada cliente e escreva as observações de carga. Elas aparecem em todos os agendamentos do cliente.</p>
+  <p class="hint" style="margin-top:0">Toque no quadradinho colorido de cada cliente para mudar a cor, e escreva as observações de carga. Elas aparecem em todos os agendamentos do cliente.</p>
   <button class="btn ghost" type="button" id="seedBtn" hidden style="margin-bottom:14px">Carregar os agendamentos e clientes iniciais</button>
   <div class="toolbar"><input id="cliNovo" placeholder="Nome de um novo cliente" autocomplete="off"><button class="btn" type="button" id="cliAdd">Adicionar cliente</button></div>
   <div class="grid" id="cliList"></div>
@@ -583,14 +585,15 @@ $("#q").addEventListener("input", renderAll); $("#fil").addEventListener("change
 /* ---------- clientes ---------- */
 function showCliObs(){ const o=obsDe(F.cliente.value.trim()), el=$("#cliObs"); el.hidden=!o; el.textContent = o ? "Obs.: "+o : ""; }
 F.cliente.addEventListener("input", showCliObs);
+let corAberta=null;
 function renderClientes(){
   const box=$("#cliList"); if(box.contains(document.activeElement) && document.activeElement.tagName==="TEXTAREA") return;
   const nomes=[...new Set(items.map(i=>String(i.cliente||"").toUpperCase()).filter(Boolean).concat(Object.values(clientes).map(c=>String(c.nome||"").toUpperCase()).filter(Boolean)))].sort();
   box.innerHTML = nomes.length ? nomes.map(n=>{
     const cor=corDe(n), pend=items.filter(i=>String(i.cliente).toUpperCase()===n && i.status!=="expedido").length;
     return `<div class="cliRow" style="${ccStyle(n)}" data-n="${esc(n)}">
-      <div class="hd"><h3><span class="cliTag">${esc(n)}</span></h3><span class="badge gray">${pend} ${pend===1?"pendente":"pendentes"}</span></div>
-      <div class="sw">${PAL.map(c=>`<button type="button" data-cor="${c}" class="${c.toLowerCase()===cor.toLowerCase()?"on":""}" style="background:${c}" aria-label="Cor ${c}"></button>`).join("")}
+      <div class="hd"><h3><span class="cliTag">${esc(n)}</span></h3><span class="badge gray">${pend} ${pend===1?"pendente":"pendentes"}</span><button type="button" class="corBtn" data-abre aria-expanded="${corAberta===n}" aria-label="Mudar a cor de ${esc(n)}" title="Mudar a cor"></button></div>
+      <div class="sw"${corAberta===n?"":" hidden"}>${PAL.map(c=>`<button type="button" data-cor="${c}" class="${c.toLowerCase()===cor.toLowerCase()?"on":""}" style="background:${c}" aria-label="Cor ${c}"></button>`).join("")}
         <input type="color" value="${esc(cor)}" aria-label="Outra cor"></div>
       <label>Observações<textarea placeholder="Ex.: só aceita palete PBR, altura máxima 1,10 m">${esc(obsDe(n))}</textarea></label>
       <div><button class="btn" type="button" data-save>Salvar observações</button></div>
@@ -599,8 +602,9 @@ function renderClientes(){
 $("#cliList").addEventListener("click", async e=>{
   const row=e.target.closest(".cliRow"); if(!row) return; const n=row.dataset.n;
   const sw=e.target.closest("[data-cor]");
+  if(e.target.closest("[data-abre]")){ corAberta = corAberta===n ? null : n; renderClientes(); return; }
   try{
-    if(sw){ await saveCliente(n,{cor:sw.dataset.cor}); toast("Cor alterada"); }
+    if(sw){ corAberta=null; await saveCliente(n,{cor:sw.dataset.cor}); renderClientes(); toast("Cor alterada"); }
     else if(e.target.closest("[data-save]")){ await saveCliente(n,{obs:row.querySelector("textarea").value.trim()}); row.querySelector("textarea").blur(); toast("Observações salvas"); renderClientes(); }
   }catch(err){ toast("Não foi possível salvar"); }
 });
