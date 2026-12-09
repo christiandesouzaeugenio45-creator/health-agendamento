@@ -66,7 +66,7 @@ section.view{display:none}section.view.on{display:block}
 .sw input[type=color]{width:54px;height:40px;min-height:40px;padding:2px;cursor:pointer}
 .cliRow textarea{min-height:70px}
 .empty{background:var(--card);border:2px dashed var(--line);border-radius:10px;padding:18px;color:var(--mute)}
-.sec{margin:28px 0 10px;display:flex;align-items:center;gap:10px}
+.sec{margin:28px 0 10px;display:flex;align-items:center;gap:8px 10px;flex-wrap:wrap}
 .sec h3{font-size:24px}
 .btn{font:600 16px Barlow,sans-serif;min-height:46px;padding:0 18px;border-radius:8px;border:2px solid var(--yink);background:var(--y);color:var(--yon);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px}
 :root:not([data-theme=light]) .btn{border-color:var(--y)}
@@ -257,7 +257,7 @@ const ymd = d => d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
 const parseYmd = s => { const [y,m,d] = s.split("-").map(Number); return new Date(y,m-1,d); };
 const ddmm = s => { const [y,m,d] = s.split("-"); return d+"/"+m; };
 const SEM = ["domingo","segunda","terça","quarta","quinta","sexta","sábado"];
-const fmtDia = s => s ? "V "+ddmm(s) : "Data a definir";
+const fmtDia = s => s ? "Data agendada para a rota: "+ddmm(s) : "Data a definir";
 const nomeDia = s => { if(s===today()) return "Hoje"; if(s===tomorrow()) return "Amanhã"; const w = SEM[parseYmd(s).getDay()]; return w[0].toUpperCase()+w.slice(1); };
 const today = () => ymd(new Date());
 const tomorrow = () => { const d = new Date(); d.setDate(d.getDate()+1); return ymd(d); };
@@ -436,7 +436,7 @@ function render(){
     const lst = futuros.filter(i=>i.data===d), isHoje = d===t;
     if(!lst.length && d!==t && d!==tm) return "";
     const vazio = isHoje ? "Nenhum agendamento para hoje." : "Nada agendado para amanhã.";
-    return `<div class="sec" ${n===0?'style="margin-top:4px"':""}><h3${isHoje?' style="background:var(--y);color:var(--yon);padding:2px 10px;border-radius:6px"':""}>${esc(nomeDia(d))} · V ${esc(ddmm(d))}</h3><span class="badge ${isHoje?"":"gray"}">${esc(qtd(lst))}</span></div>
+    return `<div class="sec" ${n===0?'style="margin-top:4px"':""}><h3${isHoje?' style="background:var(--y);color:var(--yon);padding:2px 10px;border-radius:6px"':""}>${esc(nomeDia(d))} · Data agendada para a rota: ${esc(ddmm(d))}</h3><span class="badge ${isHoje?"":"gray"}">${esc(qtd(lst))}</span></div>
       <div class="grid">${lst.length ? lst.map(i=>card(i, isHoje?"big":"")).join("") : `<div class="empty">${vazio}</div>`}</div>`;
   }).join("");
   $("#semDataBox").innerHTML = sem.length ? `<div class="sec"><h3>Sem dia de rota</h3><span class="badge red">${sem.length} ${sem.length===1?"pendente":"pendentes"}</span></div><a class="btn ghost wide" href="#pendentes">Ver na aba Pendentes</a>` : "";
@@ -485,7 +485,7 @@ function openDetail(id){
     <div class="ped">${esc(it.pedido)}</div><h3 style="font-size:28px;${ccStyle(it.cliente)}"><span class="cliTag">${esc(it.cliente)}</span></h3>
     ${obsDe(it.cliente) ? `<div class="obs"><b>Obs. do cliente:</b> ${esc(obsDe(it.cliente))}</div>` : ""}
     <dl><dt>Volumes</dt><dd>${esc(it.volumes)}</dd><dt>Cidade</dt><dd>${esc(it.cidade||"A informar")}</dd>
-    <dt>Saída</dt><dd>${esc(fmtDia(it.data))}</dd><dt>Local</dt><dd>${esc(it.local||"—")}</dd><dt>Situação</dt><dd>${done?"Expedido":"Pendente"}</dd></dl>
+    <dt>Data agendada para a rota</dt><dd>${it.data?esc(ddmm(it.data)):"A definir"}</dd><dt>Local</dt><dd>${esc(it.local||"—")}</dd><dt>Situação</dt><dd>${done?"Expedido":"Pendente"}</dd></dl>
     <div class="row"><button class="btn" data-a="exp">${done?"Voltar para pendente":"Marcar como expedido"}</button><button class="btn ghost" data-a="edit">Editar</button></div>
     <div class="row"><button class="btn danger" data-a="del">Excluir</button><button class="btn ghost" data-a="close">Fechar</button></div>`;
   $("#modal").classList.add("on");
