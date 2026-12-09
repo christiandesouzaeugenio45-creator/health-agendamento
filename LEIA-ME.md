@@ -72,6 +72,8 @@ Para atualizar o app no futuro: abra o site no Netlify → aba **Deploys** → a
 
 **Como mudar a cor do aplicativo?** Aba **Config. → Cor do aplicativo**. O padrão é azul; dá para escolher amarelo, verde, laranja, roxo, petróleo ou qualquer outra cor. A escolha fica salva em cada celular.
 
+**Como dividir o trabalho entre duas pessoas?** Quem cadastra usa a aba **Novo** e pode deixar o **Dia da rota** em branco. O agendamento vai para a aba **Pendentes**, que mostra quantos estão sem dia. Quem programa a rota abre **Pendentes**, toca em **Hoje**, **Amanhã** ou escolhe a data e toca em **Marcar dia**. O agendamento então aparece na aba **Agendado**.
+
 **Como trocar a senha da equipe?** Só o administrador troca. No app: aba **Config. → Trocar a senha da equipe**, digitando a **senha do administrador** e a nova senha. Todos os celulares são desconectados e entram de novo com a senha nova. Ninguém da equipe consegue trocar a senha sem a senha do administrador.
 
 Para configurar (uma vez): rode o `supabase.sql` atualizado no SQL Editor do Supabase e, numa nova consulta, rode `select public.definir_admin('SENHA DO ADMINISTRADOR');` com a senha que só você vai saber. Esqueceu a senha do administrador? Rode o mesmo comando com uma nova. Para definir a senha da equipe direto pelo Supabase: `select public.definir_senha_equipe('NOVA SENHA');`. Não grave essas senhas em nenhum arquivo deste repositório.

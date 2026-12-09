@@ -25,9 +25,14 @@ header.top h1{font-size:26px;letter-spacing:.02em}
 header.top .stripe{width:34px;height:34px;flex:none;background:repeating-linear-gradient(-45deg,var(--y) 0 7px,var(--yink) 7px 14px);border-radius:4px}
 header.top .sync{margin-left:auto;font-size:13px;color:#c9cbcf;text-align:right}
 main{max-width:900px;margin:0 auto;padding:20px max(4vw,16px)}
-nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));background:var(--yink);border-top:3px solid var(--y);padding-bottom:env(safe-area-inset-bottom)}
-nav.tabs a{color:#d6d8db;text-decoration:none;text-align:center;padding:10px 2px 12px;font:600 13px Barlow,sans-serif;min-height:58px;display:flex;flex-direction:column;align-items:center;gap:2px}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));background:var(--yink);border-top:3px solid var(--y);padding-bottom:env(safe-area-inset-bottom)}
+nav.tabs a{color:#d6d8db;text-decoration:none;text-align:center;padding:10px 1px 12px;font:600 12px Barlow,sans-serif;min-height:58px;display:flex;flex-direction:column;align-items:center;gap:2px}
 nav.tabs a svg{width:22px;height:22px}
+nav.tabs a{position:relative}.tabn{position:absolute;top:4px;left:calc(50% + 6px);min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--red);color:#fff;font:700 11px/18px Barlow,sans-serif}
+@media(min-width:760px){.tabn{position:static;display:inline-block;margin-left:6px}}
+.pend{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}.pend .card{border:0;border-left:10px solid var(--cc);border-radius:0}
+.pend .dia{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 16px 14px 26px;border-top:1px dashed var(--line)}
+.pend .dia input{flex:1 1 150px;min-height:46px}.pend .dia .btn{min-height:46px;padding:0 14px}
 nav.tabs a.on{color:var(--yon);background:var(--y)}
 section.view{display:none}section.view.on{display:block}
 .dayhead{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:6px 0 14px}
@@ -111,6 +116,7 @@ dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;margin:0}d
 .cfg h3{font-size:24px}
 .fotoChip{display:inline-flex;align-items:center;gap:4px}
 @media(min-width:760px){nav.tabs{position:sticky;top:0;bottom:auto;border-top:0;border-bottom:3px solid var(--y)}nav.tabs a{flex-direction:row;justify-content:center;min-height:50px;font-size:16px;gap:6px}body{padding-bottom:20px}.toast{bottom:30px}.modal{align-items:center}.sheet{border-radius:16px}}
+@media(max-width:400px){nav.tabs a{font-size:11px;letter-spacing:-.01em}}
 @media(max-width:600px){form.f{grid-template-columns:minmax(0,1fr)}.qrwrap{grid-template-columns:minmax(0,1fr)}header.top h1{font-size:22px}}
 @media(prefers-reduced-motion:no-preference){.card.late{animation:pulse 2s ease-in-out infinite}@keyframes pulse{50%{box-shadow:0 0 0 4px rgba(217,54,43,.25)}}}
 </style>
@@ -132,6 +138,7 @@ try{ const c=localStorage.getItem("health-agend-v1-cor"); if(/^#[0-9a-f]{6}$/i.t
 <header class="top"><span class="stripe" aria-hidden="true"></span><h1>HEALTH AGENDAMENTOS</h1><span class="sync" id="sync">Conectando…</span></header>
 <nav class="tabs" aria-label="Abas">
   <a href="#inicio" data-v="inicio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Agendado</a>
+  <a href="#pendentes" data-v="pendentes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M12 14v3M12 19.5v.01"/></svg><span>Pendentes<b class="tabn" id="pendN" hidden></b></span></a>
   <a href="#novo" data-v="novo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>Novo</a>
   <a href="#todos" data-v="todos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>Todos</a>
   <a href="#clientes" data-v="clientes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-7 7-7s7 3 7 7M16 4a4 4 0 0 1 0 8M22 21c0-3-2-5.5-5-6.5"/></svg>Clientes</a>
@@ -146,6 +153,12 @@ try{ const c=localStorage.getItem("health-agend-v1-cor"); if(/^#[0-9a-f]{6}$/i.t
   <div id="semDataBox"></div>
 </section>
 
+<section class="view" id="v-pendentes">
+  <div class="dayhead"><h2>Pendentes</h2><span class="when" id="pendTxt"></span></div>
+  <p class="hint" style="margin-top:0">Agendamentos que ainda não têm dia de rota. Escolha o dia e toque em <b>Marcar dia</b>: o agendamento sai daqui e vai para a aba Agendado.</p>
+  <div class="grid" id="pendList"></div>
+</section>
+
 <section class="view" id="v-novo">
   <div class="dayhead"><h2 id="formTitle">Novo agendamento</h2></div>
   <form class="f" id="form" novalidate>
@@ -155,8 +168,8 @@ try{ const c=localStorage.getItem("health-agend-v1-cor"); if(/^#[0-9a-f]{6}$/i.t
     <div class="fld"><label for="fCliente">Cliente <span class="req">*</span></label><input id="fCliente" list="dlCli" autocomplete="off"><span class="err" id="eCliente"></span><div class="obs" id="cliObs" hidden></div></div>
     <div class="fld"><label for="fCidade">Cidade <span class="req">*</span></label><input id="fCidade" list="dlCid" autocomplete="off"><span class="err" id="eCidade"></span></div>
     <div class="fld"><label for="fVolumes">Volumes <span class="req">*</span></label><input id="fVolumes" type="number" inputmode="numeric" min="1" step="1"><span class="err" id="eVolumes"></span></div>
-    <div class="fld"><label for="fData">Data de saída <span class="req">*</span></label><input id="fData" type="date">
-      <label class="chk"><input type="checkbox" id="fSemData"> Data a definir</label><span class="err" id="eData"></span></div>
+    <div class="fld"><label for="fData">Dia da rota <span class="hint">(opcional)</span></label><input id="fData" type="date">
+      <span class="hint">Deixe em branco: o agendamento vai para a aba Pendentes, onde a pessoa responsável marca o dia.</span><span class="err" id="eData"></span></div>
     <div class="fld full"><label for="fLocal">Local no barracão <span class="hint">(opcional)</span></label><input id="fLocal" placeholder="Ex.: Rua 3, perto da doca 2"></div>
     <div class="fld full"><label>Foto do palete <span class="hint">(opcional)</span></label>
       <div class="photo"><img id="fFotoPrev" alt="Foto do palete" hidden>
@@ -426,7 +439,9 @@ function render(){
     return `<div class="sec" ${n===0?'style="margin-top:4px"':""}><h3${isHoje?' style="background:var(--y);color:var(--yon);padding:2px 10px;border-radius:6px"':""}>${esc(nomeDia(d))} · V ${esc(ddmm(d))}</h3><span class="badge ${isHoje?"":"gray"}">${esc(qtd(lst))}</span></div>
       <div class="grid">${lst.length ? lst.map(i=>card(i, isHoje?"big":"")).join("") : `<div class="empty">${vazio}</div>`}</div>`;
   }).join("");
-  $("#semDataBox").innerHTML = sem.length ? `<div class="sec"><h3>Sem data definida</h3><span class="badge gray">${sem.length}</span></div><div class="grid">${sem.map(i=>card(i,"")).join("")}</div>` : "";
+  $("#semDataBox").innerHTML = sem.length ? `<div class="sec"><h3>Sem dia de rota</h3><span class="badge red">${sem.length} ${sem.length===1?"pendente":"pendentes"}</span></div><a class="btn ghost wide" href="#pendentes">Ver na aba Pendentes</a>` : "";
+  $("#pendN").hidden = !sem.length; $("#pendN").textContent = sem.length;
+  renderPend(sem);
   renderAll();
   const uniq = k => [...new Set(items.map(i=>i[k]).filter(Boolean))].sort();
   if(location.hash==="#clientes") renderClientes();
@@ -435,6 +450,25 @@ function render(){
   $("#dlCli").innerHTML = uniq("cliente").map(v=>`<option value="${esc(v)}">`).join("");
   $("#dlCid").innerHTML = uniq("cidade").map(v=>`<option value="${esc(v)}">`).join("");
 }
+function renderPend(sem){
+  const box=$("#pendList"); if(box.contains(document.activeElement) && document.activeElement.type==="date") return;
+  const lst=sem.slice().sort((a,b)=>(a.criadoEm||0)-(b.criadoEm||0));
+  $("#pendTxt").textContent = lst.length ? `${lst.length} sem dia · ${lst.reduce((s,i)=>s+(Number(i.volumes)||0),0)} vol.` : "";
+  box.innerHTML = lst.length ? lst.map(i=>`<div class="pend" data-pid="${esc(i.id)}" style="${ccStyle(i.cliente)}">${card(i,"")}
+    <div class="dia"><button type="button" class="btn ghost" data-q="${today()}">Hoje</button><button type="button" class="btn ghost" data-q="${tomorrow()}">Amanhã</button>
+      <input type="date" min="${today()}" aria-label="Dia da rota do pedido ${esc(i.pedido)}"><button type="button" class="btn" data-marcar>Marcar dia</button></div></div>`).join("")
+    : `<div class="empty">Nenhum agendamento pendente. Todos já têm dia de rota.</div>`;
+}
+$("#pendList").addEventListener("click", async e=>{
+  const row=e.target.closest(".pend"); if(!row) return;
+  const q=e.target.closest("[data-q]"), m=e.target.closest("[data-marcar]"); if(!q && !m) return;
+  e.stopPropagation();
+  const dia = q ? q.dataset.q : row.querySelector("input[type=date]").value;
+  if(!dia){ toast("Escolha o dia primeiro"); row.querySelector("input[type=date]").focus(); return; }
+  const it=items.find(x=>x.id===row.dataset.pid); if(!it) return;
+  try{ await saveItem(Object.assign({}, it, {data:dia, atualizadoEm:Date.now()})); toast(`Pedido ${it.pedido} marcado para ${ddmm(dia)}`); }
+  catch(err){ toast("Não foi possível salvar"); }
+});
 function renderAll(){
   const q = $("#q").value.trim().toLowerCase(), f = $("#fil").value;
   const list = items.filter(i => f==="all" || (f==="exp" ? i.status==="expedido" : i.status!=="expedido"))
@@ -473,15 +507,14 @@ document.addEventListener("keydown", e=>{ if(e.key==="Escape") closeModal(); });
 document.addEventListener("click", e=>{ const c = e.target.closest(".card[data-id]"); if(c) openDetail(c.dataset.id); });
 
 /* ---------- formulário ---------- */
-const F = { pedido:$("#fPedido"), cliente:$("#fCliente"), cidade:$("#fCidade"), volumes:$("#fVolumes"), data:$("#fData"), sem:$("#fSemData"), local:$("#fLocal") };
+const F = { pedido:$("#fPedido"), cliente:$("#fCliente"), cidade:$("#fCidade"), volumes:$("#fVolumes"), data:$("#fData"), local:$("#fLocal") };
 F.pedido.addEventListener("input", ()=>{ F.pedido.value = F.pedido.value.replace(/\D/g,"").slice(0,6); });
-F.sem.addEventListener("change", ()=>{ F.data.disabled = F.sem.checked; });
 function setFoto(f){ foto=f; const p=$("#fFotoPrev"); if(f && safeUrl(f.url)){ p.src=f.url; p.hidden=false; $("#fFotoDel").hidden=false; } else { p.hidden=true; p.removeAttribute("src"); $("#fFotoDel").hidden=true; } }
-function resetForm(){ $("#form").reset(); F.data.disabled=false; F.data.value=today(); editingId=null; setFoto(null); fotoMudou=false; $("#formTitle").textContent="Novo agendamento"; $("#fSave").textContent="Salvar agendamento"; $("#fCancel").hidden=true; $("#fotoStatus").textContent=""; document.querySelectorAll(".err").forEach(e=>e.textContent=""); }
+function resetForm(){ $("#form").reset(); F.data.value=""; editingId=null; setFoto(null); fotoMudou=false; $("#formTitle").textContent="Novo agendamento"; $("#fSave").textContent="Salvar agendamento"; $("#fCancel").hidden=true; $("#fotoStatus").textContent=""; document.querySelectorAll(".err").forEach(e=>e.textContent=""); }
 function startEdit(it){
   location.hash="novo"; editingId=it.id;
   F.pedido.value=it.pedido||""; F.cliente.value=it.cliente||""; F.cidade.value=it.cidade||""; F.volumes.value=it.volumes||""; F.local.value=it.local||"";
-  F.sem.checked=!it.data; F.data.disabled=!it.data; F.data.value=it.data||"";
+  F.data.value=it.data||"";
   setFoto(null); fotoMudou=false;
   if(it.temFoto){ $("#fotoStatus").textContent="Carregando foto…"; getFoto(it.id).then(u=>{ if(editingId===it.id && !fotoMudou){ setFoto(u?{url:u}:null); $("#fotoStatus").textContent=""; } }).catch(()=>{ $("#fotoStatus").textContent=""; }); }
   $("#formTitle").textContent="Editar agendamento"; $("#fSave").textContent="Salvar alterações"; $("#fCancel").hidden=false;
@@ -505,15 +538,15 @@ $("#fFoto").addEventListener("change", async e=>{
 });
 $("#form").addEventListener("submit", async e=>{
   e.preventDefault();
-  const v = { pedido:F.pedido.value.trim(), cliente:F.cliente.value.trim(), cidade:F.cidade.value.trim(), volumes:parseInt(F.volumes.value,10), data:F.sem.checked?"":F.data.value, local:F.local.value.trim() };
-  const errs = { Pedido: /^\d{6}$/.test(v.pedido)?"":"O pedido precisa ter exatamente 6 números.", Cliente: v.cliente?"":"Informe o cliente.", Cidade: v.cidade?"":"Informe a cidade.", Volumes: v.volumes>0?"":"Informe a quantidade de volumes.", Data: (F.sem.checked||v.data)?"":"Escolha a data ou marque “Data a definir”." };
+  const v = { pedido:F.pedido.value.trim(), cliente:F.cliente.value.trim(), cidade:F.cidade.value.trim(), volumes:parseInt(F.volumes.value,10), data:F.data.value, local:F.local.value.trim() };
+  const errs = { Pedido: /^\d{6}$/.test(v.pedido)?"":"O pedido precisa ter exatamente 6 números.", Cliente: v.cliente?"":"Informe o cliente.", Cidade: v.cidade?"":"Informe a cidade.", Volumes: v.volumes>0?"":"Informe a quantidade de volumes." };
   let ok=true; for(const k in errs){ $("#e"+k).textContent=errs[k]; if(errs[k]) ok=false; }
   if(!ok){ toast("Confira os campos obrigatórios"); return; }
   const old = items.find(x=>x.id===editingId);
   const it = Object.assign({}, old||{status:"pendente", criadoEm:Date.now()}, v, {id: editingId||uid(), cliente:v.cliente.toUpperCase(), cidade:v.cidade.toUpperCase(), atualizadoEm:Date.now()});
   if(fotoMudou) it.temFoto = !!(foto && foto.url);
   $("#fSave").disabled=true;
-  try{ if(fotoMudou) await putFoto(it.id, foto && foto.url || ""); await saveItem(it); toast(editingId?"Alterações salvas":"Agendamento salvo"); resetForm(); location.hash="inicio"; }
+  try{ if(fotoMudou) await putFoto(it.id, foto && foto.url || ""); await saveItem(it); toast(editingId?"Alterações salvas":(it.data?"Agendamento salvo":"Salvo em Pendentes: falta marcar o dia")); const volta = editingId ? "inicio" : "novo"; resetForm(); if(volta==="novo") window.scrollTo(0,0); else location.hash="inicio"; }
   catch(err){ toast("Não foi possível salvar. Tente de novo."); }
   $("#fSave").disabled=false;
 });
@@ -658,7 +691,7 @@ $("#corLivre").addEventListener("input", e=>escolheCor(e.target.value));
 aplicaCor(corAtual());
 
 /* ---------- abas ---------- */
-const views=["inicio","novo","todos","clientes","qrcode","config"];
+const views=["inicio","pendentes","novo","todos","clientes","qrcode","config"];
 function route(){
   const v = views.includes(location.hash.slice(1)) ? location.hash.slice(1) : "inicio";
   document.querySelectorAll("section.view").forEach(s=>s.classList.toggle("on", s.id==="v-"+v));
