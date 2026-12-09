@@ -107,6 +107,20 @@ begin
   return 'ok';
 end $$;
 
+-- Confere a senha do administrador (para abrir a aba Histórico).
+create or replace function public.confere_admin(senha text) returns text
+language plpgsql security definer set search_path = public, extensions as $$
+declare h text;
+begin
+  if not public.eh_equipe() then return 'nao_autorizado'; end if;
+  select senha_hash into h from public.admin where id = 1;
+  if h is null then return 'sem_admin'; end if;
+  if extensions.crypt(coalesce(senha,''), h) <> h then perform pg_sleep(1); return 'admin_incorreta'; end if;
+  return 'ok';
+end $$;
+revoke all on function public.confere_admin(text) from public, anon;
+grant execute on function public.confere_admin(text) to authenticated;
+
 revoke all on function public.definir_admin(text) from public, anon, authenticated;
 revoke all on function public.definir_senha_equipe(text) from public, anon, authenticated;
 revoke all on function public.trocar_senha_equipe(text, text) from public, anon;

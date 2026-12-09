@@ -18,6 +18,7 @@
 :root{color-scheme:light dark;--bg:light-dark(#f2f2ef,#131416);--card:light-dark(#fff,#1d1f22);--ink:light-dark(#17191c,#f1f1ee);--mute:light-dark(#5d6168,#a3a7ad);--line:light-dark(#dcdcd6,#2e3135);--y:#1a6dd6;--yon:#fff;--yink:#1b1d20;--red:#d9362b;--redbg:light-dark(#fdecea,#3a1b19);--ok:light-dark(#1f7a4a,#5fd39a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip;padding-bottom:84px}
 h1,h2,h3,.num{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;line-height:1.05;margin:0}
 header.top{background:var(--yink);color:#fff;padding:14px max(4vw,16px);display:flex;align-items:center;gap:12px;border-bottom:6px solid var(--y)}
@@ -117,6 +118,11 @@ dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;margin:0}d
 .cores button.on{border-color:var(--ink);box-shadow:0 0 0 2px var(--ink) inset}
 .cfg{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;display:grid;gap:14px;margin-bottom:16px}
 .cfg h3{font-size:24px}
+.pgDia{display:grid;gap:10px;border-top:1px solid var(--line);padding-top:12px}
+.pgIt{border:1px solid var(--line);border-left:8px solid var(--cc);border-radius:10px;padding:10px 12px;display:grid;gap:8px}
+.pgIt .l1{display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap}
+.pgIt .ped{font:700 26px/1 "Barlow Condensed",sans-serif;letter-spacing:.06em}
+.pgIt .re{display:flex;flex-wrap:wrap;gap:8px}.pgIt .re input{flex:1 1 140px;min-height:46px}
 .fotoChip{display:inline-flex;align-items:center;gap:4px}
 @media(min-width:760px){nav.tabs{position:sticky;top:0;bottom:auto;border-top:0;border-bottom:3px solid var(--y)}nav.tabs a{flex-direction:row;justify-content:center;min-height:50px;font-size:16px;gap:6px}body{padding-bottom:20px}.toast{bottom:30px}.modal{align-items:center}.sheet{border-radius:16px}}
 @media(max-width:400px){nav.tabs a{font-size:11px;letter-spacing:-.01em}}
@@ -145,7 +151,7 @@ try{ const c=localStorage.getItem("health-agend-v1-cor"); if(/^#[0-9a-f]{6}$/i.t
   <a href="#novo" data-v="novo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>Novo</a>
   <a href="#todos" data-v="todos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>Todos</a>
   <a href="#clientes" data-v="clientes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-7 7-7s7 3 7 7M16 4a4 4 0 0 1 0 8M22 21c0-3-2-5.5-5-6.5"/></svg>Clientes</a>
-  <a href="#qrcode" data-v="qrcode"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3"/></svg>QR Code</a>
+  <a href="#historico" data-v="historico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg>Histórico</a>
   <a href="#config" data-v="config"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Config.</a>
 </nav>
 <main>
@@ -194,7 +200,8 @@ try{ const c=localStorage.getItem("health-agend-v1-cor"); if(/^#[0-9a-f]{6}$/i.t
 
 <section class="view" id="v-todos">
   <div class="dayhead"><h2>Todos os agendamentos</h2></div>
-  <div class="toolbar"><input id="q" type="search" placeholder="Buscar pedido, cliente ou cidade"><select id="fil"><option value="pend">Pendentes</option><option value="exp">Expedidos</option><option value="all">Todos</option></select></div>
+  <p class="hint" style="margin-top:0">Agendamentos que ainda não foram para a rota. Os que já foram ficam na aba Histórico.</p>
+  <div class="toolbar"><input id="q" type="search" placeholder="Buscar pedido, cliente ou cidade"></div>
   <div class="grid" id="allList"></div>
 </section>
 
@@ -204,6 +211,22 @@ try{ const c=localStorage.getItem("health-agend-v1-cor"); if(/^#[0-9a-f]{6}$/i.t
   <button class="btn ghost" type="button" id="seedBtn" hidden style="margin-bottom:14px">Carregar os agendamentos e clientes iniciais</button>
   <div class="toolbar"><input id="cliNovo" placeholder="Nome de um novo cliente" autocomplete="off"><button class="btn" type="button" id="cliAdd">Adicionar cliente</button></div>
   <div class="grid" id="cliList"></div>
+</section>
+
+<section class="view" id="v-historico">
+  <div class="dayhead"><h2>Histórico</h2><span class="when" id="histTxt"></span></div>
+  <form id="histLock" class="cfg" autocomplete="off" style="max-width:460px">
+    <h3>Área do administrador</h3>
+    <p class="hint" style="margin:0">Digite a senha do administrador (a mesma usada para trocar a senha da equipe).</p>
+    <input id="histSenha" type="password" autocomplete="off" aria-label="Senha do administrador">
+    <span class="err" id="histErr"></span>
+    <button class="btn wide" type="submit" id="histBtn">Entrar no histórico</button>
+  </form>
+  <div id="histBox" hidden>
+    <p class="hint" style="margin-top:0">Agendamentos que já foram para a rota, separados pelo dia em que foram.</p>
+    <div class="toolbar"><input id="histQ" type="search" placeholder="Buscar pedido, cliente ou cidade"><button class="btn ghost" type="button" id="histSair">Bloquear</button></div>
+    <div id="histList"></div>
+  </div>
 </section>
 
 <section class="view" id="v-qrcode">
@@ -222,6 +245,11 @@ try{ const c=localStorage.getItem("health-agend-v1-cor"); if(/^#[0-9a-f]{6}$/i.t
 
 <section class="view" id="v-config">
   <div class="dayhead"><h2>Configurações</h2></div>
+  <div class="cfg">
+    <h3>Cartaz com QR Code</h3>
+    <p class="hint" style="margin:0">Para imprimir e colar no barracão: quem aponta a câmera abre o aplicativo.</p>
+    <a class="btn ghost wide" href="#qrcode">Abrir o cartaz com QR Code</a>
+  </div>
   <div class="cfg">
     <h3>Cor do aplicativo</h3>
     <p class="hint" style="margin:0">Muda a cor das abas, botões e destaques. Vale só para este aparelho.</p>
@@ -246,6 +274,7 @@ try{ const c=localStorage.getItem("health-agend-v1-cor"); if(/^#[0-9a-f]{6}$/i.t
 </main>
 
 <div class="modal" id="modal" role="dialog" aria-modal="true"><div class="sheet" id="sheet"></div></div>
+<div class="modal" id="perg" role="dialog" aria-modal="true" aria-labelledby="pergT"><div class="sheet" id="pergSheet"></div></div>
 <div class="toast" id="toast" role="status"></div>
 
 <script src="vendor/qrcode.js"></script>
@@ -275,6 +304,7 @@ function corDe(nome){ const c=clientes[keyOf(nome)]; if(c && hexOk(c.cor)) retur
 const txtOn = hex => { const n=parseInt(hex.slice(1),16), r=n>>16, g=(n>>8)&255, b=n&255; return (r*299+g*587+b*114)/1000>150?"#17191c":"#ffffff"; };
 const ccStyle = nome => { const c=corDe(nome); return `--cc:${c};--ct:${txtOn(c)}`; };
 const obsDe = nome => String((clientes[keyOf(nome)]||{}).obs||"");
+let confereAdmin = null;
 let fotoMudou = false, items = [], db = null, editingId = null, foto = null, toastT;
 
 function toast(msg){ const t=$("#toast"); t.textContent=msg; t.style.display="block"; clearTimeout(toastT); toastT=setTimeout(()=>t.style.display="none",2600); }
@@ -371,6 +401,7 @@ async function initStore(){
       $("#loginBtn").disabled=false;
     });
     $("#sair").onclick = async ()=>{ outSave([]); try{ localStorage.removeItem(LS+"-cache"); }catch(e){} await sb.auth.signOut({scope:"local"}); };
+    confereAdmin = async senha => { const {data, error} = await sb.rpc("confere_admin", {senha}); if(error) throw error; return data; };
     $("#senhaF").addEventListener("submit", async e=>{
       e.preventDefault(); const err=$("#senhaErr"); err.textContent="";
       const admin=$("#senhaAdmin").value, nova=$("#senhaNova").value;
@@ -416,7 +447,7 @@ async function initStore(){
 /* ---------- render ---------- */
 function card(it, kind){
   const late = kind==="late", big = kind==="big" || late;
-  const done = it.status==="expedido";
+  const done = it.status==="expedido" && kind!=="hist";
   const obs = obsDe(it.cliente);
   return `<button class="card cc ${big?"big":""} ${late?"late":""} ${done?"done":""}" style="${ccStyle(it.cliente)}" data-id="${esc(it.id)}">
     <div><div class="cli"><span class="cliTag">${esc(it.cliente)}</span></div></div>
@@ -453,6 +484,8 @@ function render(){
   $("#pendN").hidden = !sem.length; $("#pendN").textContent = sem.length;
   renderPend();
   renderAll();
+  renderHist();
+  pergunta();
   const uniq = k => [...new Set(items.map(i=>i[k]).filter(Boolean))].sort();
   if(location.hash==="#clientes") renderClientes();
   seedVisivel();
@@ -467,9 +500,9 @@ function renderPend(){
   const q=$("#pendQ").value.replace(/\D/g,"");
   const lst = q ? sem.filter(i=>String(i.pedido||"").includes(q)) : sem;
   if(q && !lst.length){
-    const outros=items.filter(i=>String(i.pedido||"").includes(q)).sort(byDate);
+    const outros=items.filter(i=>String(i.pedido||"").includes(q)).sort(byDate), ativos=outros.filter(i=>i.status!=="expedido");
     box.innerHTML = outros.length
-      ? `<div class="empty">Nenhum pendente com o pedido <b>${esc(q)}</b>. Ele já tem data agendada para a rota ou já foi expedido:</div>${outros.map(i=>card(i,"")).join("")}`
+      ? (ativos.length ? `<div class="empty">Nenhum pendente com o pedido <b>${esc(q)}</b>. Ele já tem data agendada para a rota:</div>${ativos.map(i=>card(i,"")).join("")}` : `<div class="empty">O pedido <b>${esc(q)}</b> já foi para a rota. Veja na aba Histórico.</div>`)
       : q.length===6
         ? `<div class="empty">Nenhum registro do pedido <b>${esc(q)}</b>.</div><button type="button" class="btn wide" data-addnota="${esc(q)}">Adicionar nota do pedido ${esc(q)}</button>`
         : `<div class="empty">Nenhum pedido com <b>${esc(q)}</b>. Digite os 6 números para poder adicionar a nota.</div>`;
@@ -494,12 +527,84 @@ $("#pendList").addEventListener("click", async e=>{
   catch(err){ toast("Não foi possível salvar"); }
 });
 function renderAll(){
-  const q = $("#q").value.trim().toLowerCase(), f = $("#fil").value;
-  const list = items.filter(i => f==="all" || (f==="exp" ? i.status==="expedido" : i.status!=="expedido"))
+  const q = $("#q").value.trim().toLowerCase();
+  const list = items.filter(i => i.status!=="expedido")
     .filter(i => !q || [i.pedido,i.cliente,i.cidade,i.local].join(" ").toLowerCase().includes(q)).sort(byDate);
   const t = today();
   $("#allList").innerHTML = list.length ? list.map(i=>card(i, i.status!=="expedido" && i.data && i.data<t ? "late" : "")).join("") : `<div class="empty">${items.length ? "Nada encontrado." : "Nenhum agendamento ainda. Use a aba Novo."}</div>`;
 }
+
+/* ---------- foi para a rota? (pergunta diária) e histórico ---------- */
+const diaRota = it => it.rotaEm || it.data || (it.expedidoEm ? ymd(new Date(it.expedidoEm)) : "");
+const foiRota = it => Object.assign({}, it, {status:"expedido", rotaEm: it.data && it.data<=today() ? it.data : today(), expedidoEm:Date.now(), atualizadoEm:Date.now()});
+let pergAdiada = (()=>{ try{ return sessionStorage.getItem(LS+"-perg")===today(); }catch(e){ return false; } })();
+function pergunta(){
+  const m=$("#perg"), t=today();
+  const atras = ready ? items.filter(i=>i.status!=="expedido" && i.data && i.data<t).sort(byDate) : [];
+  if(!atras.length){ m.classList.remove("on"); return; }
+  if(pergAdiada || $("#login").classList.contains("on")) return;
+  const sheet=$("#pergSheet"); if(m.classList.contains("on") && sheet.contains(document.activeElement) && document.activeElement.type==="date") return;
+  const dias=[...new Set(atras.map(i=>i.data))];
+  sheet.innerHTML = `<h2 id="pergT" style="font-size:30px">Foram para a rota?</h2>
+    <p class="hint" style="margin:0">Confirme os agendamentos ${dias.length===1?"de "+esc(nomeDiaLongo(dias[0])):"dos dias anteriores"}. Os que foram vão para o Histórico; os que não foram você reagenda.</p>`
+    + dias.map(d=>{ const lst=atras.filter(i=>i.data===d);
+      return `<div class="pgDia"><div class="sec" style="margin:0"><h3>${esc(nomeDiaLongo(d))}</h3><span class="badge gray">${lst.length} ${lst.length===1?"pedido":"pedidos"}</span></div>
+        ${lst.length>1?`<button type="button" class="btn" data-todos="${d}">Sim, todos de ${esc(ddmm(d))} foram para a rota</button>`:""}
+        ${lst.map(i=>`<div class="pgIt" data-pid="${esc(i.id)}" style="${ccStyle(i.cliente)}"><div class="l1"><span class="cliTag" style="font:700 18px 'Barlow Condensed',sans-serif">${esc(i.cliente)}</span><span class="ped">${esc(i.pedido)}</span></div>
+          <span class="hint">${esc(i.volumes)} ${Number(i.volumes)===1?"volume":"volumes"}${i.cidade?" · "+esc(i.cidade):""}</span>
+          <div class="row"><button type="button" class="btn" data-sim>Sim, foi para a rota</button><button type="button" class="btn ghost" data-nao>Não foi para a rota, reagendar</button></div>
+          <div class="re" hidden><button type="button" class="btn ghost" data-re="${today()}">Hoje</button><button type="button" class="btn ghost" data-re="${tomorrow()}">Amanhã</button><input type="date" min="${today()}" aria-label="Novo dia da rota"><button type="button" class="btn" data-redata>Reagendar</button><button type="button" class="btn ghost" data-re="">Sem dia (vai para Pendentes)</button></div></div>`).join("")}</div>`; }).join("")
+    + `<button type="button" class="btn ghost wide" data-depois>Responder depois</button>`;
+  m.classList.add("on");
+}
+const nomeDiaLongo = d => { const w=SEM[parseYmd(d).getDay()]; return w[0].toUpperCase()+w.slice(1)+" "+ddmm(d); };
+$("#pergSheet").addEventListener("click", async e=>{
+  if(e.target.closest("[data-depois]")){ pergAdiada=true; try{ sessionStorage.setItem(LS+"-perg", today()); }catch(err){} $("#perg").classList.remove("on"); toast("Vou perguntar de novo na próxima vez que o app abrir"); return; }
+  const todos=e.target.closest("[data-todos]");
+  try{
+    if(todos){ const d=todos.dataset.todos; todos.disabled=true; for(const it of items.filter(i=>i.status!=="expedido" && i.data===d)) await saveItem(foiRota(it)); toast("Agendamentos de "+ddmm(d)+" foram para o Histórico"); pergunta(); return; }
+    const row=e.target.closest(".pgIt"); if(!row) return; const it=items.find(x=>x.id===row.dataset.pid); if(!it) return;
+    if(e.target.closest("[data-sim]")){ await saveItem(foiRota(it)); toast("Pedido "+it.pedido+" foi para o Histórico"); pergunta(); return; }
+    if(e.target.closest("[data-nao]")){ row.querySelector(".re").hidden=false; return; }
+    const re=e.target.closest("[data-re]"), rd=e.target.closest("[data-redata]");
+    if(re || rd){
+      const dia = re ? re.dataset.re : row.querySelector("input[type=date]").value;
+      if(rd && !dia){ toast("Escolha o novo dia"); return; }
+      await saveItem(Object.assign({}, it, {data:dia, atualizadoEm:Date.now()}));
+      toast(dia ? "Pedido "+it.pedido+" reagendado para "+ddmm(dia) : "Pedido "+it.pedido+" foi para Pendentes"); pergunta();
+    }
+  }catch(err){ toast("Não foi possível salvar"); }
+});
+
+let histAberto=false, histT;
+function travaHist(){ histAberto=false; clearTimeout(histT); $("#histBox").hidden=true; $("#histLock").hidden=false; $("#histList").innerHTML=""; $("#histTxt").textContent=""; }
+function renderHist(){
+  if(!histAberto) return;
+  const q=$("#histQ").value.trim().toLowerCase();
+  const lst=items.filter(i=>i.status==="expedido").filter(i=>!q || [i.pedido,i.cliente,i.cidade,i.local].join(" ").toLowerCase().includes(q));
+  $("#histTxt").textContent = `${lst.length} ${lst.length===1?"pedido":"pedidos"} · ${lst.reduce((s,i)=>s+(Number(i.volumes)||0),0)} vol.`;
+  const dias=[...new Set(lst.map(diaRota))].sort().reverse();
+  $("#histList").innerHTML = lst.length ? dias.map(d=>{ const l=lst.filter(i=>diaRota(i)===d).sort((a,b)=>String(a.cliente).localeCompare(String(b.cliente)));
+    return `<div class="sec"><h3>${d?esc(nomeDiaLongo(d)):"Sem dia"}</h3><span class="badge gray">${l.length} ${l.length===1?"pedido":"pedidos"} · ${l.reduce((s,i)=>s+(Number(i.volumes)||0),0)} vol.</span></div><div class="grid">${l.map(i=>card(i,"hist")).join("")}</div>`; }).join("")
+    : `<div class="empty">${q?"Nada encontrado.":"Nenhum agendamento foi para a rota ainda."}</div>`;
+}
+$("#histLock").addEventListener("submit", async e=>{
+  e.preventDefault(); const err=$("#histErr"); err.textContent="";
+  const senha=$("#histSenha").value;
+  if(confereAdmin){
+    if(!senha){ err.textContent="Digite a senha do administrador."; return; }
+    $("#histBtn").disabled=true;
+    try{ const r=await confereAdmin(senha);
+      if(r==="sem_admin"){ err.textContent="A senha do administrador ainda não foi criada no Supabase (veja o LEIA-ME)."; return; }
+      if(r!=="ok"){ err.textContent="Senha do administrador incorreta."; return; } }
+    catch(e2){ const m=String((e2&&(e2.code||e2.message))||""); err.textContent = semRede(e2) ? "Sem internet. Tente de novo." : /PGRST202|function|not find/i.test(m+(e2&&e2.message)) ? "Falta rodar o supabase.sql atualizado no Supabase (veja o LEIA-ME)." : "Não foi possível conferir a senha."; return; }
+    finally{ $("#histBtn").disabled=false; }
+  }
+  $("#histSenha").value=""; histAberto=true; $("#histLock").hidden=true; $("#histBox").hidden=false; renderHist();
+  clearTimeout(histT); histT=setTimeout(travaHist, 15*60000);
+});
+$("#histQ").addEventListener("input", renderHist);
+$("#histSair").onclick = travaHist;
 
 /* ---------- detalhe ---------- */
 function openDetail(id){
@@ -509,8 +614,8 @@ function openDetail(id){
     <div class="ped">${esc(it.pedido)}</div><h3 style="font-size:28px;${ccStyle(it.cliente)}"><span class="cliTag">${esc(it.cliente)}</span></h3>
     ${obsDe(it.cliente) ? `<div class="obs"><b>Obs. do cliente:</b> ${esc(obsDe(it.cliente))}</div>` : ""}
     <dl><dt>Volumes</dt><dd>${esc(it.volumes)}</dd><dt>Cidade</dt><dd>${esc(it.cidade||"A informar")}</dd>
-    <dt>Data agendada para a rota</dt><dd>${it.data?esc(ddmm(it.data)):"A definir"}</dd><dt>Local</dt><dd>${esc(it.local||"—")}</dd><dt>Situação</dt><dd>${done?"Expedido":"Pendente"}</dd></dl>
-    <div class="row"><button class="btn" data-a="exp">${done?"Voltar para pendente":"Marcar como expedido"}</button><button class="btn ghost" data-a="edit">Editar</button></div>
+    <dt>Data agendada para a rota</dt><dd>${it.data?esc(ddmm(it.data)):"A definir"}</dd><dt>Local</dt><dd>${esc(it.local||"—")}</dd><dt>Situação</dt><dd>${done?"Foi para a rota em "+esc(ddmm(diaRota(it))):"Pendente"}</dd></dl>
+    <div class="row"><button class="btn" data-a="exp">${done?"Tirar do histórico (voltar para pendente)":"Foi para a rota"}</button><button class="btn ghost" data-a="edit">Editar</button></div>
     <div class="row"><button class="btn danger" data-a="del">Excluir</button><button class="btn ghost" data-a="close">Fechar</button></div>`;
   $("#modal").classList.add("on");
   if(it.temFoto) getFoto(it.id).then(u=>{ const box=$("#detFoto"); if(!box) return; if(safeUrl(u)){ const im=new Image(); im.alt="Foto do palete"; im.src=u; box.replaceWith(im); } else box.textContent="Foto não encontrada."; }).catch(()=>{ const box=$("#detFoto"); if(box) box.textContent="Não foi possível carregar a foto."; });
@@ -518,7 +623,7 @@ function openDetail(id){
     const a = e.target.closest("[data-a]")?.dataset.a; if(!a) return;
     if(a==="close") return closeModal();
     if(a==="edit"){ closeModal(); startEdit(it); return; }
-    if(a==="exp"){ try{ await saveItem(Object.assign({}, it, {status: done?"pendente":"expedido", expedidoEm: done?null:Date.now()})); toast(done?"Voltou para pendente":"Marcado como expedido"); closeModal(); }catch(err){ toast("Não foi possível salvar"); } return; }
+    if(a==="exp"){ try{ await saveItem(done ? Object.assign({}, it, {status:"pendente", expedidoEm:null, rotaEm:null}) : foiRota(it)); toast(done?"Voltou para pendente":"Foi para a rota: está no Histórico"); closeModal(); }catch(err){ toast("Não foi possível salvar"); } return; }
     if(a==="del"){
       const b = e.target; if(b.dataset.sure!=="1"){ b.dataset.sure="1"; b.textContent="Toque de novo para excluir"; return; }
       try{ await removeItem(it.id); toast("Agendamento excluído"); closeModal(); }catch(err){ toast("Não foi possível excluir"); }
@@ -602,7 +707,7 @@ $("#impGo").onclick = async ()=>{
   toast(n+" agendamento(s) importado(s). Preencha a cidade de cada um."); $("#impTxt").value=""; $("#impPrev").innerHTML=""; parsed=[];
 };
 
-$("#q").addEventListener("input", renderAll); $("#fil").addEventListener("change", renderAll);
+$("#q").addEventListener("input", renderAll);
 
 /* ---------- clientes ---------- */
 const cidDe = nome => String((clientes[keyOf(nome)]||{}).cidade||"");
@@ -742,12 +847,13 @@ $("#corLivre").addEventListener("input", e=>escolheCor(e.target.value));
 aplicaCor(corAtual());
 
 /* ---------- abas ---------- */
-const views=["inicio","pendentes","novo","todos","clientes","qrcode","config"];
+const views=["inicio","pendentes","novo","todos","clientes","historico","qrcode","config"];
 function route(){
   const v = views.includes(location.hash.slice(1)) ? location.hash.slice(1) : "inicio";
   document.querySelectorAll("section.view").forEach(s=>s.classList.toggle("on", s.id==="v-"+v));
-  document.querySelectorAll("nav.tabs a").forEach(a=>a.classList.toggle("on", a.dataset.v===v));
+  document.querySelectorAll("nav.tabs a").forEach(a=>a.classList.toggle("on", a.dataset.v===(v==="qrcode"?"config":v)));
   if(v==="qrcode") drawPoster();
+  if(v!=="historico") travaHist();
   if(v==="clientes") renderClientes();
   window.scrollTo(0,0);
 }

@@ -55,7 +55,7 @@ Para atualizar o app no futuro: abra o site no Netlify → aba **Deploys** → a
 
 1. Abra o endereço do site, digite a senha da equipe e toque em **Entrar**.
 2. Cadastre os agendamentos e clientes pela aba **Novo** e **Clientes**. Os 9 agendamentos da lista `AGENDAMENTOS 6666.txt`, com as cores dos clientes e a observação da RAIA, entram sozinhos no primeiro acesso enquanto o banco estiver vazio (ou pelo botão **Carregar os agendamentos e clientes iniciais** na aba Clientes). Atenção: como o repositório é público, esses dados ficam visíveis no GitHub.
-3. Vá na aba **QR Code**. O endereço já vem preenchido com o do site. Toque em **Baixar cartaz para imprimir (PNG)** e imprima.
+3. Vá na aba **Config. → Abrir o cartaz com QR Code**. O endereço já vem preenchido com o do site. Toque em **Baixar cartaz para imprimir (PNG)** e imprima.
 
 ### No celular de cada pessoa da equipe
 - Escaneie o QR Code → o site abre direto no navegador.
@@ -73,6 +73,8 @@ Para atualizar o app no futuro: abra o site no Netlify → aba **Deploys** → a
 **Como mudar a cor do aplicativo?** Aba **Config. → Cor do aplicativo**. O padrão é azul; dá para escolher amarelo, verde, laranja, roxo, petróleo ou qualquer outra cor. A escolha fica salva em cada celular.
 
 **Como dividir o trabalho entre duas pessoas?** Quem cadastra usa a aba **Novo** e pode deixar o **Dia da rota** em branco. O agendamento vai para a aba **Pendentes**, que mostra quantos estão sem dia. Quem programa a rota abre **Pendentes**, toca em **Hoje**, **Amanhã** ou escolhe a data e toca em **Marcar dia**. O agendamento então aparece na aba **Agendado**.
+
+**Como funciona o Histórico?** Todo dia, ao abrir o app, ele pergunta se os agendamentos dos dias anteriores foram para a rota. **Sim, foi para a rota** manda o agendamento para a aba **Histórico**, guardando o dia em que ele foi. **Não foi para a rota, reagendar** deixa escolher um novo dia (ou mandar para Pendentes). Dá para responder depois; a pergunta volta na próxima vez que o app abrir. A aba **Histórico** só abre com a **senha do administrador** e se bloqueia sozinha ao sair dela ou depois de 15 minutos. Para funcionar, rode o `supabase.sql` atualizado no Supabase.
 
 **Como trocar a senha da equipe?** Só o administrador troca. No app: aba **Config. → Trocar a senha da equipe**, digitando a **senha do administrador** e a nova senha. Todos os celulares são desconectados e entram de novo com a senha nova. Ninguém da equipe consegue trocar a senha sem a senha do administrador.
 
