@@ -61,6 +61,7 @@ section.view{display:none}section.view.on{display:block}
 .cliRow .hd{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .cliRow .hd h3{font-size:24px}
 .sw{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px}.sw[hidden]{display:none}
+.edita{display:grid;gap:10px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px}.edita input{text-transform:uppercase}
 .corBtn{margin-left:auto;width:40px;height:40px;flex:none;border-radius:8px;background:var(--cc);border:3px solid var(--card);box-shadow:0 0 0 2px var(--line);cursor:pointer;padding:0}
 .corBtn[aria-expanded=true]{box-shadow:0 0 0 3px var(--ink)}
 .sw button{width:38px;height:38px;border-radius:50%;border:3px solid var(--card);box-shadow:0 0 0 2px var(--line);cursor:pointer;padding:0}
@@ -334,6 +335,12 @@ async function saveCliente(nome, patch){
   if(db){ aplicaLocal("clientes","put",k,c); await grava({table:"clientes", kind:"put", id:k, row:{id:k, dados:c}}); }
   else { clientes[k]=c; try{ localStorage.setItem(LS+"-cli", JSON.stringify(clientes)); }catch(e){} render(); }
 }
+async function removeCliente(k){
+  if(db){ aplicaLocal("clientes","del",k); await grava({table:"clientes", kind:"del", id:k}); }
+  else { delete clientes[k]; try{ localStorage.setItem(LS+"-cli", JSON.stringify(clientes)); }catch(e){} render(); }
+}
+/* todo cliente usado num agendamento fica cadastrado de vez */
+async function garanteCliente(nome){ const n=String(nome||"").trim().toUpperCase(); if(n && !clientes[keyOf(n)]) await saveCliente(n,{cor:corDe(n)}); }
 let ready=false;
 function startLocal(){
   items = lsLoad(); try{ clientes = JSON.parse(localStorage.getItem(LS+"-cli")||"{}"); }catch(e){}
@@ -563,7 +570,7 @@ $("#form").addEventListener("submit", async e=>{
   const it = Object.assign({}, old||{status:"pendente", criadoEm:Date.now()}, v, {id: editingId||uid(), cliente:v.cliente.toUpperCase(), cidade:v.cidade.toUpperCase(), atualizadoEm:Date.now()});
   if(fotoMudou) it.temFoto = !!(foto && foto.url);
   $("#fSave").disabled=true;
-  try{ if(fotoMudou) await putFoto(it.id, foto && foto.url || ""); await saveItem(it); toast(editingId?"Alterações salvas":(it.data?"Agendamento salvo":"Salvo em Pendentes: falta marcar o dia")); const volta = editingId ? "inicio" : "novo"; resetForm(); if(volta==="novo") window.scrollTo(0,0); else location.hash="inicio"; }
+  try{ if(fotoMudou) await putFoto(it.id, foto && foto.url || ""); await saveItem(it); await garanteCliente(it.cliente).catch(()=>{}); toast(editingId?"Alterações salvas":(it.data?"Agendamento salvo":"Salvo em Pendentes: falta marcar o dia")); const volta = editingId ? "inicio" : "novo"; resetForm(); if(volta==="novo") window.scrollTo(0,0); else location.hash="inicio"; }
   catch(err){ toast("Não foi possível salvar. Tente de novo."); }
   $("#fSave").disabled=false;
 });
@@ -591,23 +598,29 @@ $("#impTxt").addEventListener("input", ()=>{
 });
 $("#impGo").onclick = async ()=>{
   $("#impGo").disabled=true; let n=0;
-  for(const p of parsed){ if(items.some(i=>i.pedido===p.pedido)) continue; try{ await saveItem(Object.assign({id:uid(), status:"pendente", criadoEm:Date.now(), temFoto:false}, p)); n++; }catch(e){} }
+  for(const p of parsed){ if(items.some(i=>i.pedido===p.pedido)) continue; try{ await saveItem(Object.assign({id:uid(), status:"pendente", criadoEm:Date.now(), temFoto:false}, p)); await garanteCliente(p.cliente).catch(()=>{}); n++; }catch(e){} }
   toast(n+" agendamento(s) importado(s). Preencha a cidade de cada um."); $("#impTxt").value=""; $("#impPrev").innerHTML=""; parsed=[];
 };
 
 $("#q").addEventListener("input", renderAll); $("#fil").addEventListener("change", renderAll);
 
 /* ---------- clientes ---------- */
+const cidDe = nome => String((clientes[keyOf(nome)]||{}).cidade||"");
+F.cliente.addEventListener("change", ()=>{ const c=cidDe(F.cliente.value.trim()); if(c && !F.cidade.value.trim()) F.cidade.value=c; });
 function showCliObs(){ const o=obsDe(F.cliente.value.trim()), el=$("#cliObs"); el.hidden=!o; el.textContent = o ? "Obs.: "+o : ""; }
 F.cliente.addEventListener("input", showCliObs);
-let corAberta=null;
+let corAberta=null, cliEdit=null;
 function renderClientes(){
-  const box=$("#cliList"); if(box.contains(document.activeElement) && document.activeElement.tagName==="TEXTAREA") return;
+  const box=$("#cliList"); if(box.contains(document.activeElement) && /^(TEXTAREA|INPUT)$/.test(document.activeElement.tagName) && document.activeElement.type!=="color") return;
   const nomes=[...new Set(items.map(i=>String(i.cliente||"").toUpperCase()).filter(Boolean).concat(Object.values(clientes).map(c=>String(c.nome||"").toUpperCase()).filter(Boolean)))].sort();
   box.innerHTML = nomes.length ? nomes.map(n=>{
     const cor=corDe(n), pend=items.filter(i=>String(i.cliente).toUpperCase()===n && i.status!=="expedido").length;
     return `<div class="cliRow" style="${ccStyle(n)}" data-n="${esc(n)}">
-      <div class="hd"><h3><span class="cliTag">${esc(n)}</span></h3><span class="badge gray">${pend} ${pend===1?"pendente":"pendentes"}</span><button type="button" class="corBtn" data-abre aria-expanded="${corAberta===n}" aria-label="Mudar a cor de ${esc(n)}" title="Mudar a cor"></button></div>
+      <div class="hd"><h3><span class="cliTag">${esc(n)}</span></h3><span class="badge gray">${pend} ${pend===1?"pendente":"pendentes"}</span>${cidDe(n)?`<span class="hint">${esc(cidDe(n))}</span>`:""}<span style="margin-left:auto;display:flex;gap:8px;align-items:center"><button type="button" class="btn ghost" data-edita style="min-height:40px;padding:0 12px">Editar</button><button type="button" class="corBtn" style="margin-left:0" data-abre aria-expanded="${corAberta===n}" aria-label="Mudar a cor de ${esc(n)}" title="Mudar a cor"></button></span></div>
+      ${cliEdit===n?`<div class="edita"><div class="fld"><label>Nome do cliente<input data-f="nome" value="${esc(n)}" autocomplete="off"></label></div>
+        <div class="fld"><label>Cidade<input data-f="cidade" value="${esc(cidDe(n))}" list="dlCid" autocomplete="off"></label></div>
+        <div class="row"><button type="button" class="btn" data-salvaedit>Salvar nome e cidade</button><button type="button" class="btn ghost" data-cancelaedit>Cancelar</button></div>
+        <span class="hint">Mudar o nome também atualiza todos os agendamentos desse cliente. A cidade é preenchida nos agendamentos dele que estão sem cidade.</span></div>`:""}
       <div class="sw"${corAberta===n?"":" hidden"}>${PAL.map(c=>`<button type="button" data-cor="${c}" class="${c.toLowerCase()===cor.toLowerCase()?"on":""}" style="background:${c}" aria-label="Cor ${c}"></button>`).join("")}
         <input type="color" value="${esc(cor)}" aria-label="Outra cor"></div>
       <label>Observações<textarea placeholder="Ex.: só aceita palete PBR, altura máxima 1,10 m">${esc(obsDe(n))}</textarea></label>
@@ -618,6 +631,25 @@ $("#cliList").addEventListener("click", async e=>{
   const row=e.target.closest(".cliRow"); if(!row) return; const n=row.dataset.n;
   const sw=e.target.closest("[data-cor]");
   if(e.target.closest("[data-abre]")){ corAberta = corAberta===n ? null : n; renderClientes(); return; }
+  if(e.target.closest("[data-edita]")){ cliEdit = cliEdit===n ? null : n; renderClientes(); if(cliEdit) setTimeout(()=>{ const i=$("#cliList").querySelector('.cliRow[data-n="'+CSS.escape(n)+'"] [data-f=nome]'); if(i) i.focus(); },30); return; }
+  if(e.target.closest("[data-cancelaedit]")){ cliEdit=null; document.activeElement.blur(); renderClientes(); return; }
+  if(e.target.closest("[data-salvaedit]")){
+    const novo=row.querySelector("[data-f=nome]").value.trim().toUpperCase(), cid=row.querySelector("[data-f=cidade]").value.trim().toUpperCase();
+    if(!novo){ toast("Digite o nome do cliente"); return; }
+    const kOld=keyOf(n), kNew=keyOf(novo);
+    if(kNew!==kOld && (clientes[kNew] || items.some(i=>keyOf(i.cliente)===kNew))){ toast("Já existe um cliente com esse nome"); return; }
+    try{
+      const base=Object.assign({cor:corDe(n), obs:obsDe(n)}, clientes[kOld]||{});
+      await saveCliente(novo, Object.assign({}, base, {cidade:cid}));
+      if(kNew!==kOld && clientes[kOld]) await removeCliente(kOld);
+      for(const it of items.filter(i=>keyOf(i.cliente)===kOld)){
+        const muda = kNew!==kOld || String(it.cliente)!==novo || (cid && !it.cidade);
+        if(muda) await saveItem(Object.assign({}, it, {cliente:novo, cidade: it.cidade || cid, atualizadoEm:Date.now()}));
+      }
+      cliEdit=null; document.activeElement.blur(); renderClientes(); toast("Cliente atualizado");
+    }catch(err){ toast("Não foi possível salvar"); }
+    return;
+  }
   try{
     if(sw){ corAberta=null; await saveCliente(n,{cor:sw.dataset.cor}); renderClientes(); toast("Cor alterada"); }
     else if(e.target.closest("[data-save]")){ await saveCliente(n,{obs:row.querySelector("textarea").value.trim()}); row.querySelector("textarea").blur(); toast("Observações salvas"); renderClientes(); }
