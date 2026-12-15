@@ -216,8 +216,8 @@ try{ const c=localStorage.getItem("health-agend-v1-cor"); if(/^#[0-9a-f]{6}$/i.t
 <section class="view" id="v-historico">
   <div class="dayhead"><h2>Histórico</h2><span class="when" id="histTxt"></span></div>
   <form id="histLock" class="cfg" autocomplete="off" style="max-width:460px">
-    <h3>Área do administrador</h3>
-    <p class="hint" style="margin:0">Digite a senha do administrador (a mesma usada para trocar a senha da equipe).</p>
+    <h3>Área restrita</h3>
+    <p class="hint" style="margin:0">Digite a senha do Histórico.</p>
     <input id="histSenha" type="password" autocomplete="off" aria-label="Senha do administrador">
     <span class="err" id="histErr"></span>
     <button class="btn wide" type="submit" id="histBtn">Entrar no histórico</button>
@@ -577,6 +577,15 @@ $("#pergSheet").addEventListener("click", async e=>{
 });
 
 let histAberto=false, histT;
+/* senha do Histórico: só o hash (PBKDF2-SHA256) fica no código, nunca a senha */
+const HIST_SENHA={salt:"83235f24aa594234a187e58279aace36", it:150000, hash:"34df037dd02adf015c6e19cdd1201393613594ab869a69f11cd972974996d65c"};
+async function confereHistLocal(senha){
+  if(!senha || !(window.crypto && crypto.subtle)) return false;
+  const k=await crypto.subtle.importKey("raw", new TextEncoder().encode(senha), "PBKDF2", false, ["deriveBits"]);
+  const salt=new Uint8Array(HIST_SENHA.salt.match(/../g).map(x=>parseInt(x,16)));
+  const bits=await crypto.subtle.deriveBits({name:"PBKDF2", hash:"SHA-256", salt, iterations:HIST_SENHA.it}, k, 256);
+  return [...new Uint8Array(bits)].map(b=>b.toString(16).padStart(2,"0")).join("")===HIST_SENHA.hash;
+}
 function travaHist(){ histAberto=false; clearTimeout(histT); $("#histBox").hidden=true; $("#histLock").hidden=false; $("#histList").innerHTML=""; $("#histTxt").textContent=""; }
 function renderHist(){
   if(!histAberto) return;
@@ -591,15 +600,13 @@ function renderHist(){
 $("#histLock").addEventListener("submit", async e=>{
   e.preventDefault(); const err=$("#histErr"); err.textContent="";
   const senha=$("#histSenha").value;
-  if(confereAdmin){
-    if(!senha){ err.textContent="Digite a senha do administrador."; return; }
-    $("#histBtn").disabled=true;
-    try{ const r=await confereAdmin(senha);
-      if(r==="sem_admin"){ err.textContent="A senha do administrador ainda não foi criada no Supabase (veja o LEIA-ME)."; return; }
-      if(r!=="ok"){ err.textContent="Senha do administrador incorreta."; return; } }
-    catch(e2){ const m=String((e2&&(e2.code||e2.message))||""); err.textContent = semRede(e2) ? "Sem internet. Tente de novo." : /PGRST202|function|not find/i.test(m+(e2&&e2.message)) ? "Falta rodar o supabase.sql atualizado no Supabase (veja o LEIA-ME)." : "Não foi possível conferir a senha."; return; }
-    finally{ $("#histBtn").disabled=false; }
-  }
+  if(!senha){ err.textContent="Digite a senha do Histórico."; return; }
+  $("#histBtn").disabled=true;
+  try{
+    let ok=await confereHistLocal(senha);
+    if(!ok && confereAdmin){ try{ ok = (await confereAdmin(senha))==="ok"; }catch(e2){} }
+    if(!ok){ await new Promise(r=>setTimeout(r,800)); err.textContent="Senha incorreta."; return; }
+  }finally{ $("#histBtn").disabled=false; }
   $("#histSenha").value=""; histAberto=true; $("#histLock").hidden=true; $("#histBox").hidden=false; renderHist();
   clearTimeout(histT); histT=setTimeout(travaHist, 15*60000);
 });
