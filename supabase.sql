@@ -141,3 +141,16 @@ end $$;
 drop trigger if exists bloqueia_troca_senha_equipe on auth.users;
 create trigger bloqueia_troca_senha_equipe before update on auth.users
   for each row execute function public.bloqueia_troca_senha_equipe();
+
+-- ============================================================
+-- Vídeos dos agendamentos: arquivos no Storage (pasta "midias"),
+-- só a equipe lê e grava. Limite de 50 MB por vídeo.
+-- ============================================================
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('midias', 'midias', false, 52428800, array['video/mp4','video/webm','video/quicktime','video/3gpp','video/x-matroska'])
+on conflict (id) do update set public = false, file_size_limit = excluded.file_size_limit, allowed_mime_types = excluded.allowed_mime_types;
+
+drop policy if exists "midias da equipe" on storage.objects;
+create policy "midias da equipe" on storage.objects for all to authenticated
+  using (bucket_id = 'midias' and public.eh_equipe())
+  with check (bucket_id = 'midias' and public.eh_equipe());

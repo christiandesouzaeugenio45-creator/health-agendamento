@@ -85,8 +85,6 @@ input,textarea,select{font:16px Barlow,sans-serif;min-height:48px;padding:10px 1
 input.pedido{font:700 28px "Barlow Condensed",sans-serif;letter-spacing:.2em}
 .hint{font-size:14px;color:var(--mute)}.err{font-size:14px;color:var(--red);min-height:0}
 .chk{display:flex;align-items:center;gap:8px;font-weight:500}.chk input{width:22px;min-height:22px;height:22px}
-.photo{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
-.photo img{width:120px;height:120px;object-fit:cover;border-radius:8px;border:1px solid var(--line)}
 .toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
 .toolbar input{flex:1 1 220px}.toolbar select{flex:0 1 180px}
 details.imp{margin-top:22px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 18px}
@@ -102,7 +100,7 @@ textarea{min-height:140px;resize:vertical}
 .sheet .ped{font:700 48px/1 "Barlow Condensed",sans-serif;letter-spacing:.08em}
 .row{display:flex;gap:10px;flex-wrap:wrap}.row .btn{flex:1 1 140px}
 dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;margin:0}dt{color:var(--mute)}dd{margin:0;font-weight:600}
-.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--yink);color:#fff;padding:10px 16px;border-radius:8px;z-index:50;display:none;border-left:5px solid var(--y)}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--yink);color:#fff;padding:10px 16px;border-radius:8px;z-index:80;display:none;border-left:5px solid var(--y)}
 .note{font-size:14px;color:var(--mute);margin-top:10px}
 #login{position:fixed;inset:0;z-index:60;background:var(--yink);display:none;align-items:center;justify-content:center;padding:20px}
 #login.on{display:flex}
@@ -123,6 +121,32 @@ dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;margin:0}d
 .pgIt .l1{display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap}
 .pgIt .ped{font:700 26px/1 "Barlow Condensed",sans-serif;letter-spacing:.06em}
 .pgIt .re{display:flex;flex-wrap:wrap;gap:8px}.pgIt .re input{flex:1 1 140px;min-height:46px}
+.midias{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}
+.mt{position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;border:1px solid var(--line);background:#111;padding:0;cursor:pointer;color:#fff}
+.mt img,.mt video{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+.mt .play{position:absolute;left:6px;bottom:6px;background:rgba(0,0,0,.65);border-radius:6px;padding:1px 7px;font:700 13px Barlow,sans-serif;pointer-events:none}
+.mt .ld{position:absolute;inset:0;display:grid;place-items:center;font-size:13px;color:#ccc}
+.mx{position:absolute;top:4px;right:4px;width:36px;height:36px;border-radius:50%;border:2px solid #fff;background:rgba(0,0,0,.7);color:#fff;font:700 20px/1 Barlow,sans-serif;cursor:pointer;display:grid;place-items:center;padding:0}
+.mt.add{background:var(--card);border:2px dashed var(--y);color:var(--y);display:grid;place-content:center;justify-items:center;gap:2px;font:600 14px Barlow,sans-serif}
+.mt.add b{font:700 46px/0.9 Barlow,sans-serif}
+.cam{position:fixed;inset:0;z-index:70;background:#000;display:flex;flex-direction:column;color:#fff}
+.cam video{flex:1;min-height:0;width:100%;object-fit:contain;background:#000}
+.cam.flash::after{content:"";position:absolute;inset:0;background:#fff;opacity:.7;pointer-events:none;animation:fl .25s ease-out forwards}@keyframes fl{to{opacity:0}}
+.camTop{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:max(12px,env(safe-area-inset-top)) 12px 12px;pointer-events:none}
+.camTop>*{pointer-events:auto}
+.camB{width:48px;height:48px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;font:700 20px Barlow,sans-serif;cursor:pointer;display:grid;place-items:center}
+.camRec{background:#d9362b;border-radius:99px;padding:4px 12px;font:700 16px Barlow,sans-serif}
+.camStrip{display:flex;gap:8px;overflow-x:auto;padding:8px 12px;min-height:80px;background:#000}
+.camStrip .mt{flex:0 0 64px;height:64px;aspect-ratio:auto}.camStrip .mx{width:28px;height:28px;font-size:16px}
+.camStrip:empty::before{content:"As fotos e vídeos aparecem aqui";color:#888;font-size:14px;align-self:center}
+.camBar{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;padding:12px 16px calc(16px + env(safe-area-inset-bottom));background:#000}
+.camBar .btn{justify-self:end}
+.camModo{display:flex;background:#222;border-radius:99px;padding:3px;justify-self:start}
+.camModo button{border:0;background:none;color:#ccc;font:600 15px Barlow,sans-serif;padding:8px 12px;border-radius:99px;cursor:pointer;min-height:40px}
+.camModo button.on{background:#fff;color:#111}
+.shutter{width:78px;height:78px;border-radius:50%;border:5px solid #fff;background:#fff;box-shadow:inset 0 0 0 4px #000;cursor:pointer;padding:0;transition:transform .1s}
+.shutter:active{transform:scale(.92)}.shutter.video{background:#d9362b}.shutter.rec{background:#d9362b;box-shadow:inset 0 0 0 18px #000}
+.galeria{display:grid;gap:10px}.galeria img,.galeria video{width:100%;max-height:60vh;object-fit:contain;border-radius:8px;background:#000;display:block}
 .fotoChip{display:inline-flex;align-items:center;gap:4px}
 @media(min-width:760px){nav.tabs{top:0;bottom:0;right:auto;width:220px;display:flex;flex-direction:column;gap:2px;padding:12px 0;border-top:0;border-right:4px solid var(--y);overflow-y:auto}nav.tabs a{flex-direction:row;justify-content:flex-start;min-height:52px;padding:0 22px;font-size:16px;gap:12px;text-align:left}body{padding-bottom:20px;padding-left:220px}.toast{bottom:30px;left:calc(50% + 110px)}.modal{align-items:center}.sheet{border-radius:16px}}
 @media(max-width:400px){nav.tabs a{font-size:11px;letter-spacing:-.01em}}
@@ -181,11 +205,9 @@ try{ const c=localStorage.getItem("health-agend-v1-cor"); if(/^#[0-9a-f]{6}$/i.t
     <div class="fld"><label for="fData">Dia da rota <span class="hint">(opcional)</span></label><input id="fData" type="date">
       <span class="hint">Deixe em branco: o agendamento vai para a aba Pendentes, onde a pessoa responsável marca o dia.</span><span class="err" id="eData"></span></div>
     <div class="fld full"><label for="fLocal">Local no barracão <span class="hint">(opcional)</span></label><input id="fLocal" placeholder="Ex.: Rua 3, perto da doca 2"></div>
-    <div class="fld full"><label>Foto do palete <span class="hint">(opcional)</span></label>
-      <div class="photo"><img id="fFotoPrev" alt="Foto do palete" hidden>
-        <label class="btn ghost" for="fFoto" style="cursor:pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Tirar foto</label>
-        <input id="fFoto" type="file" accept="image/*" capture="environment" hidden>
-        <button type="button" class="btn ghost" id="fFotoDel" hidden>Remover foto</button></div>
+    <div class="fld full"><label>Fotos e vídeos do palete <span class="hint">(opcional)</span></label>
+      <div class="midias" id="fMidias"></div>
+      <input id="fGal" type="file" accept="image/*,video/*" multiple hidden>
       <span class="hint" id="fotoStatus"></span></div>
     <div class="fld full row"><button class="btn" type="submit" id="fSave">Salvar agendamento</button><button class="btn ghost" type="button" id="fCancel" hidden>Cancelar edição</button></div>
   </form>
@@ -274,6 +296,16 @@ try{ const c=localStorage.getItem("health-agend-v1-cor"); if(/^#[0-9a-f]{6}$/i.t
 </main>
 
 <div class="modal" id="modal" role="dialog" aria-modal="true"><div class="sheet" id="sheet"></div></div>
+<div class="cam" id="cam" hidden role="dialog" aria-modal="true" aria-label="Câmera">
+  <video id="camV" playsinline muted autoplay></video>
+  <div class="camTop"><button type="button" class="camB" id="camX" aria-label="Fechar a câmera">✕</button><span class="camRec" id="camRec" hidden></span><button type="button" class="camB" id="camFlip" aria-label="Trocar de câmera"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><path d="M9 13a3 3 0 0 1 5.2-2M15 13a3 3 0 0 1-5.2 2M14 9.5V11h-1.5M10 16.5V15h1.5"/></svg></button></div>
+  <div class="camStrip" id="camStrip"></div>
+  <div class="camBar">
+    <div class="camModo" role="group" aria-label="Modo"><button type="button" data-modo="foto" class="on">Foto</button><button type="button" data-modo="video">Vídeo</button></div>
+    <button type="button" class="shutter" id="camShot" aria-label="Tirar foto"></button>
+    <button type="button" class="btn" id="camOk">Concluir</button>
+  </div>
+</div>
 <div class="modal" id="perg" role="dialog" aria-modal="true" aria-labelledby="pergT"><div class="sheet" id="pergSheet"></div></div>
 <div class="toast" id="toast" role="status"></div>
 
@@ -294,7 +326,7 @@ const fmtDia = s => s ? "Data agendada para a rota: "+ddmm(s) : "Data a definir"
 const nomeDia = s => { if(s===today()) return "Hoje"; if(s===tomorrow()) return "Amanhã"; const w = SEM[parseYmd(s).getDay()]; return w[0].toUpperCase()+w.slice(1); };
 const today = () => ymd(new Date());
 const tomorrow = () => { const d = new Date(); d.setDate(d.getDate()+1); return ymd(d); };
-const safeUrl = u => typeof u === "string" && (u.startsWith("/_blob/") || u.startsWith("https://") || u.startsWith("data:image/")) ? u : "";
+const safeUrl = u => typeof u === "string" && (u.startsWith("/_blob/") || u.startsWith("https://") || u.startsWith("data:image/") || u.startsWith("blob:")) ? u : "";
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,8);
 const PAL=["#e63946","#f4a261","#2a9d8f","#457b9d","#8e44ad","#2b9348","#d81b60","#1d3557","#ff7f11","#6d597a","#00a6a6","#8d6e63"];
 const keyOf = n => "c-"+String(n||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
@@ -349,8 +381,10 @@ async function saveItem(it){
   else { items = items.filter(x=>x.id!==it.id).concat(it); lsSave(); render(); }
 }
 async function removeItem(id){
+  const antigo = items.find(x=>x.id===id);
   if(db){ aplicaLocal("agendamentos","del",id); await grava({table:"agendamentos", kind:"del", id}); await grava({table:"fotos", kind:"del", id}).catch(()=>{}); }
   else { items = items.filter(x=>x.id!==id); lsSave(); try{ localStorage.removeItem(LS+"-foto-"+id); }catch(e){} render(); }
+  if(antigo) for(const m of midiasDe(antigo)) await apagaMidia(id, m).catch(()=>{});
 }
 async function getFoto(id){
   if(db){ const {data, error} = await db.from("fotos").select("img").eq("id", id).maybeSingle(); if(error) throw error; return data ? (data.img||"") : ""; }
@@ -456,7 +490,7 @@ function card(it, kind){
       <span>${it.cidade ? esc(it.cidade) : `<span class="badge gray">Cidade a informar</span>`}</span>
       ${it.local ? `<span>Local: <b>${esc(it.local)}</b></span>` : ""}
       <span>${late?`<span class="badge red">Atrasado · ${esc(fmtDia(it.data))}</span>`:`<span class="badge ${it.data===today()?"":"gray"}">${esc(fmtDia(it.data))}</span>`}</span>
-      ${it.temFoto ? `<span class="badge gray fotoChip">Com foto</span>` : ""}
+      ${midiasDe(it).length ? `<span class="badge gray fotoChip">${esc(contaMidias(midiasDe(it)))}</span>` : ""}
       ${done ? `<span class="badge gray">Expedido</span>` : ""}</div>
     ${obs ? `<div class="obs"><b>Obs.:</b> ${esc(obs)}</div>` : ""}
   </button>`;
@@ -617,7 +651,8 @@ $("#histSair").onclick = travaHist;
 function openDetail(id){
   const it = items.find(x=>x.id===id); if(!it) return;
   const done = it.status==="expedido";
-  $("#sheet").innerHTML = `${it.temFoto?`<div id="detFoto" class="hint">Carregando foto…</div>`:""}
+  const metas = midiasDe(it);
+  $("#sheet").innerHTML = `${metas.length?`<div class="galeria" id="detGal">${metas.map((m,i)=>`<div class="hint" data-gi="${i}">Carregando ${m.tipo==="video"?"vídeo":"foto"}…</div>`).join("")}</div>`:""}
     <div class="ped">${esc(it.pedido)}</div><h3 style="font-size:28px;${ccStyle(it.cliente)}"><span class="cliTag">${esc(it.cliente)}</span></h3>
     ${obsDe(it.cliente) ? `<div class="obs"><b>Obs. do cliente:</b> ${esc(obsDe(it.cliente))}</div>` : ""}
     <dl><dt>Volumes</dt><dd>${esc(it.volumes)}</dd><dt>Cidade</dt><dd>${esc(it.cidade||"A informar")}</dd>
@@ -625,7 +660,10 @@ function openDetail(id){
     <div class="row"><button class="btn" data-a="exp">${done?"Tirar do histórico (voltar para pendente)":"Foi para a rota"}</button><button class="btn ghost" data-a="edit">Editar</button></div>
     <div class="row"><button class="btn danger" data-a="del">Excluir</button><button class="btn ghost" data-a="close">Fechar</button></div>`;
   $("#modal").classList.add("on");
-  if(it.temFoto) getFoto(it.id).then(u=>{ const box=$("#detFoto"); if(!box) return; if(safeUrl(u)){ const im=new Image(); im.alt="Foto do palete"; im.src=u; box.replaceWith(im); } else box.textContent="Foto não encontrada."; }).catch(()=>{ const box=$("#detFoto"); if(box) box.textContent="Não foi possível carregar a foto."; });
+  metas.forEach((m,i)=>urlMidia(it.id, m).then(u=>{ const box=document.querySelector(`#detGal [data-gi="${i}"]`); if(!box) return;
+    if(!safeUrl(u)){ box.textContent = m.tipo==="video" ? "Vídeo não encontrado." : "Foto não encontrada."; return; }
+    const el = m.tipo==="video" ? Object.assign(document.createElement("video"), {controls:true, playsInline:true, preload:"metadata"}) : Object.assign(new Image(), {alt:"Foto do palete"});
+    el.src=u; box.replaceWith(el); }).catch(()=>{ const box=document.querySelector(`#detGal [data-gi="${i}"]`); if(box) box.textContent="Não foi possível carregar."; }));
   $("#sheet").onclick = async e => {
     const a = e.target.closest("[data-a]")?.dataset.a; if(!a) return;
     if(a==="close") return closeModal();
@@ -639,7 +677,7 @@ function openDetail(id){
 }
 function closeModal(){ $("#modal").classList.remove("on"); }
 $("#modal").addEventListener("click", e=>{ if(e.target.id==="modal") closeModal(); });
-document.addEventListener("keydown", e=>{ if(e.key==="Escape") closeModal(); });
+document.addEventListener("keydown", e=>{ if(e.key!=="Escape") return; if(!$("#cam").hidden) fechaCam(); else closeModal(); });
 document.addEventListener("click", e=>{ const c = e.target.closest(".card[data-id]"); if(c) openDetail(c.dataset.id); });
 
 /* ---------- formulário ---------- */
@@ -665,23 +703,90 @@ function avisaDuplicado(forcar){
   };
   return true;
 }
-function setFoto(f){ foto=f; const p=$("#fFotoPrev"); if(f && safeUrl(f.url)){ p.src=f.url; p.hidden=false; $("#fFotoDel").hidden=false; } else { p.hidden=true; p.removeAttribute("src"); $("#fFotoDel").hidden=true; } }
-function resetForm(){ limpaRascunho(); pedAvisado=""; $("#form").reset(); F.data.value=""; editingId=null; setFoto(null); fotoMudou=false; $("#formTitle").textContent="Novo agendamento"; $("#fSave").textContent="Salvar agendamento"; $("#fCancel").hidden=true; $("#fotoStatus").textContent=""; document.querySelectorAll(".err").forEach(e=>e.textContent=""); }
+function resetForm(inicio){ limpaRascunho(inicio); pedAvisado=""; $("#form").reset(); F.data.value=""; editingId=null; limpaMidias(); $("#formTitle").textContent="Novo agendamento"; $("#fSave").textContent="Salvar agendamento"; $("#fCancel").hidden=true; $("#fotoStatus").textContent=""; document.querySelectorAll(".err").forEach(e=>e.textContent=""); }
 function startEdit(it){
   location.hash="novo"; editingId=it.id;
   F.pedido.value=it.pedido||""; F.cliente.value=it.cliente||""; F.cidade.value=it.cidade||""; F.volumes.value=it.volumes||""; F.local.value=it.local||"";
   F.data.value=it.data||"";
-  setFoto(null); fotoMudou=false;
-  if(it.temFoto){ $("#fotoStatus").textContent="Carregando foto…"; getFoto(it.id).then(u=>{ if(editingId===it.id && !fotoMudou){ setFoto(u?{url:u}:null); $("#fotoStatus").textContent=""; } }).catch(()=>{ $("#fotoStatus").textContent=""; }); }
+  limpaMidias(); midias = midiasDe(it).map(m=>({mid:m.id, tipo:m.tipo, ext:m.ext, legacy:!!m.legacy, novo:false, url:""}));
+  midias.forEach(m=>urlMidia(it.id, m).then(u=>{ if(editingId!==it.id) return; m.url=u; renderMidias(); }).catch(()=>{}));
+  renderMidias();
   $("#formTitle").textContent="Editar agendamento"; $("#fSave").textContent="Salvar alterações"; $("#fCancel").hidden=false;
 }
 $("#fCancel").onclick = ()=>{ resetForm(); location.hash="inicio"; };
-$("#fFotoDel").onclick = ()=>{ setFoto(null); fotoMudou=true; $("#fFoto").value=""; salvaRascunho(); };
+/* ---------- fotos e vídeos ---------- */
+/* Fotos: imagem JPEG reduzida na tabela "fotos" (uma linha por foto).
+   Vídeos: arquivo no Storage do Supabase (pasta midias/<agendamento>/). No modo de teste ficam no IndexedDB. */
+const IDB = (()=>{ let pr;
+  const abre=()=>pr||(pr=new Promise((res,rej)=>{ const q=indexedDB.open("health-midias",1); q.onupgradeneeded=()=>q.result.createObjectStore("kv"); q.onsuccess=()=>res(q.result); q.onerror=()=>rej(q.error); }));
+  const tx=async(modo,fn)=>{ const d=await abre(); return new Promise((res,rej)=>{ const t=d.transaction("kv",modo), q=fn(t.objectStore("kv")); t.oncomplete=()=>res(q.result); t.onerror=()=>rej(t.error); t.onabort=()=>rej(t.error); }); };
+  return { get:k=>tx("readonly",s=>s.get(k)), set:(k,v)=>tx("readwrite",s=>s.put(v,k)), del:k=>tx("readwrite",s=>s.delete(k)) };
+})();
+const VIDEO_MAX = 50*1024*1024;
+const midiasDe = it => Array.isArray(it.midias) ? it.midias : (it.temFoto ? [{id:"legacy", tipo:"foto", legacy:true}] : []);
+const contaMidias = l => { const f=l.filter(m=>m.tipo!=="video").length, v=l.length-f; return [f?f+(f===1?" foto":" fotos"):"", v?v+(v===1?" vídeo":" vídeos"):""].filter(Boolean).join(" · "); };
+const fotoKey = (id,m) => m.legacy ? id : id+"_"+m.mid;
+const videoPath = (id,m) => `${id}/${m.mid}.${m.ext||"mp4"}`;
+async function urlMidia(id, meta){
+  const m = meta.mid ? meta : Object.assign({}, meta, {mid:meta.id});
+  if(m.tipo!=="video") return getFoto(fotoKey(id,m));
+  if(db){ const {data, error} = await db.storage.from("midias").createSignedUrl(videoPath(id,m), 3600); if(error) throw error; return data.signedUrl; }
+  const b = await IDB.get("v:"+videoPath(id,m)); return b ? URL.createObjectURL(b) : "";
+}
+async function enviaVideo(id, m){
+  if(db){ const {error} = await db.storage.from("midias").upload(videoPath(id,m), m.blob, {contentType:m.mime||"video/mp4", upsert:true}); if(error){ const e=new Error("video"); e.video=true; e.detalhe=error; throw e; } return; }
+  await IDB.set("v:"+videoPath(id,m), m.blob);
+}
+async function apagaMidia(id, meta){
+  const m = meta.mid ? meta : Object.assign({}, meta, {mid:meta.id});
+  if(m.tipo!=="video") return putFoto(fotoKey(id,m), "");
+  if(db){ await db.storage.from("midias").remove([videoPath(id,m)]); return; }
+  await IDB.del("v:"+videoPath(id,m));
+}
+let midias=[], midiasRemovidas=[];
+function limpaMidias(){ midias.forEach(m=>{ if(m.novo && m.url && m.url.startsWith("blob:")) URL.revokeObjectURL(m.url); }); midias=[]; midiasRemovidas=[]; renderMidias(); }
+function tileMidia(m){
+  const media = !m.url ? `<span class="ld">Carregando…</span>` : m.tipo==="video" ? `<video src="${esc(m.url)}" muted playsinline preload="metadata"></video><span class="play">▶ vídeo</span>` : `<img src="${esc(m.url)}" alt="">`;
+  return `<div class="mt" data-mid="${esc(m.mid)}" role="button" tabindex="0" aria-label="${m.tipo==="video"?"Ver vídeo":"Ver foto"}">${media}<button type="button" class="mx" data-del="${esc(m.mid)}" aria-label="Apagar ${m.tipo==="video"?"vídeo":"foto"}">×</button></div>`;
+}
+function renderMidias(){
+  $("#fMidias").innerHTML = midias.map(tileMidia).join("") + `<button type="button" class="mt add" id="fAdd" aria-label="Adicionar foto ou vídeo"><b>+</b>${midias.length?"Adicionar":"Foto ou vídeo"}</button>`;
+  $("#camStrip").innerHTML = midias.slice().reverse().map(tileMidia).join("");
+  if(!$("#fSave").disabled) $("#fotoStatus").textContent = midias.length ? contaMidias(midias)+" anexad"+(midias.length===1?"a":"as")+". Toque no × para apagar." : "";
+}
+function addMidia(m){ m.mid=uid(); m.novo=true; midias.push(m); renderMidias(); salvaRascunho(); }
+function removeMidia(mid){
+  const i=midias.findIndex(m=>m.mid===mid); if(i<0) return; const m=midias[i];
+  if(!m.novo) midiasRemovidas.push({id:m.mid, mid:m.mid, tipo:m.tipo, ext:m.ext, legacy:m.legacy});
+  else if(m.url && m.url.startsWith("blob:")) URL.revokeObjectURL(m.url);
+  midias.splice(i,1); renderMidias(); salvaRascunho(); toast(m.tipo==="video"?"Vídeo apagado":"Foto apagada");
+}
+function verMidia(mid){
+  const m=midias.find(x=>x.mid===mid); if(!m || !safeUrl(m.url)) return;
+  $("#sheet").innerHTML = `<div class="galeria">${m.tipo==="video"?`<video src="${esc(m.url)}" controls playsinline autoplay></video>`:`<img src="${esc(m.url)}" alt="Foto do palete">`}</div>
+    <div class="row"><button class="btn danger" data-a="apagar">Apagar ${m.tipo==="video"?"vídeo":"foto"}</button><button class="btn ghost" data-a="fechar">Fechar</button></div>`;
+  $("#modal").classList.add("on");
+  $("#sheet").onclick = e => { const a=e.target.closest("[data-a]")?.dataset.a; if(!a) return; if(a==="apagar") removeMidia(mid); closeModal(); };
+}
+function escolheOrigem(){
+  const temCam = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
+  $("#sheet").innerHTML = `<h2 style="font-size:28px">Adicionar foto ou vídeo</h2>
+    ${temCam?`<button class="btn wide" data-a="cam">Abrir a câmera</button>`:""}
+    <button class="btn ${temCam?"ghost ":""}wide" data-a="gal">Galeria ou câmera do celular</button>
+    <button class="btn ghost wide" data-a="fechar">Fechar</button>`;
+  $("#modal").classList.add("on");
+  $("#sheet").onclick = e => { const a=e.target.closest("[data-a]")?.dataset.a; if(!a) return; closeModal(); if(a==="cam") abreCam(); if(a==="gal") $("#fGal").click(); };
+}
+function lista(el, fn){ el.addEventListener("click", e=>{ const d=e.target.closest("[data-del]"); if(d){ e.stopPropagation(); removeMidia(d.dataset.del); return; } fn(e); }); }
+lista($("#fMidias"), e=>{ if(e.target.closest("#fAdd")){ escolheOrigem(); return; } const t=e.target.closest(".mt[data-mid]"); if(t) verMidia(t.dataset.mid); });
+lista($("#camStrip"), ()=>{});
+$("#fMidias").addEventListener("keydown", e=>{ const t=e.target.closest(".mt[data-mid]"); if(t && (e.key==="Enter"||e.key===" ")){ e.preventDefault(); verMidia(t.dataset.mid); } });
+
 /* Reduz a foto gastando pouca memória: o celular pode descartar a página se faltar memória */
 async function shrink(file, max){
   let src, w, h, fechar=()=>{};
   if(window.createImageBitmap){
-    try{ const bm=await createImageBitmap(file, {resizeWidth:max*2, resizeQuality:"medium"}); src=bm; w=bm.width; h=bm.height; fechar=()=>bm.close(); }catch(e){ src=null; }
+    try{ const bm=await createImageBitmap(file, {resizeWidth:Math.round(max*1.4), resizeQuality:"medium"}); src=bm; w=bm.width; h=bm.height; fechar=()=>bm.close(); }catch(e){ src=null; }
   }
   if(!src){
     src = await new Promise((res,rej)=>{ const u=URL.createObjectURL(file), im=new Image(); im.onload=()=>{ URL.revokeObjectURL(u); res(im); }; im.onerror=()=>{ URL.revokeObjectURL(u); rej(new Error("img")); }; im.src=u; });
@@ -691,41 +796,113 @@ async function shrink(file, max){
   c.width=Math.round(w*sc); c.height=Math.round(h*sc); c.getContext("2d").drawImage(src,0,0,c.width,c.height); fechar();
   return c;
 }
-function reduzCanvas(c0, max){ const sc=Math.min(1, max/Math.max(c0.width,c0.height)), c=document.createElement("canvas"); c.width=Math.round(c0.width*sc); c.height=Math.round(c0.height*sc); c.getContext("2d").drawImage(c0,0,0,c.width,c.height); return c; }
-$("#fFoto").addEventListener("change", async e=>{
-  const file=e.target.files[0]; if(!file) return;
-  $("#fotoStatus").textContent="Preparando foto…"; $("#fSave").disabled=true;
-  try{
-    let c = await shrink(file,1000), u = c.toDataURL("image/jpeg",.6);
-    if(u.length>600000){ const c2=reduzCanvas(c,700); u = c2.toDataURL("image/jpeg",.5); c2.width=0; }
-    c.width=0; e.target.value="";
-    setFoto({url:u}); fotoMudou=true; $("#fotoStatus").textContent="Foto anexada."; salvaRascunho();
-  }catch(err){ $("#fotoStatus").textContent="Não foi possível ler a foto. Tente de novo."; }
-  $("#fSave").disabled=false;
+/* codifica a foto sem travar a tela (toBlob é assíncrono) */
+async function canvasParaFoto(c){
+  const blob = q => new Promise(res=>c.toBlob(res,"image/jpeg",q));
+  let b = await blob(.72); if(b && b.size>450000) b = await blob(.5);
+  if(!b) return c.toDataURL("image/jpeg",.6);
+  return new Promise((res,rej)=>{ const fr=new FileReader(); fr.onload=()=>res(fr.result); fr.onerror=()=>rej(fr.error); fr.readAsDataURL(b); });
+}
+$("#fGal").addEventListener("change", async e=>{
+  const files=[...e.target.files]; e.target.value=""; if(!files.length) return;
+  $("#fSave").disabled=true; let n=0;
+  for(const f of files){
+    try{
+      if(f.type.startsWith("video/")){
+        if(f.size>VIDEO_MAX){ toast("Vídeo grande demais (máximo 50 MB). Grave um vídeo mais curto."); continue; }
+        const ext=(f.name.split(".").pop()||"mp4").toLowerCase().replace(/[^a-z0-9]/g,"").slice(0,5)||"mp4";
+        addMidia({tipo:"video", blob:f, mime:f.type||"video/mp4", ext, url:URL.createObjectURL(f)}); n++;
+      } else {
+        $("#fotoStatus").textContent="Preparando foto…";
+        const c=await shrink(f,1280); const url=await canvasParaFoto(c); c.width=0; addMidia({tipo:"foto", url}); n++;
+      }
+    }catch(err){ toast("Não foi possível ler um dos arquivos"); }
+  }
+  $("#fSave").disabled=false; renderMidias();
 });
 
-/* ---------- rascunho: se o celular recarregar a página (ao abrir a câmera), nada se perde ---------- */
+/* ---------- câmera dentro do app: sem abrir outro aplicativo, sem travar ---------- */
+let camStream=null, camFacing="environment", camModo="foto", rec=null, recT=null, recIni=0;
+async function ligaCam(){
+  paraStream();
+  camStream = await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:camFacing}, width:{ideal:1920}, height:{ideal:1080}}, audio:false});
+  const v=$("#camV"); v.srcObject=camStream; await v.play().catch(()=>{});
+}
+function paraStream(){ if(camStream){ camStream.getTracks().forEach(t=>t.stop()); camStream=null; } }
+async function abreCam(){
+  $("#cam").hidden=false; document.body.style.overflow="hidden"; camUI(); renderMidias();
+  try{ await ligaCam(); }
+  catch(e){ fechaCam(); toast(e && e.name==="NotAllowedError" ? "Permita o uso da câmera para este site nas configurações do navegador, ou use “Galeria ou câmera do celular”." : "Não consegui abrir a câmera aqui. Use “Galeria ou câmera do celular”."); }
+}
+function fechaCam(){ paraGravacao(); paraStream(); $("#camV").srcObject=null; $("#cam").hidden=true; document.body.style.overflow=""; }
+function camUI(){
+  document.querySelectorAll(".camModo button").forEach(b=>b.classList.toggle("on", b.dataset.modo===camModo));
+  const sh=$("#camShot"), gravando = rec && rec.state==="recording";
+  sh.classList.toggle("video", camModo==="video"); sh.classList.toggle("rec", !!gravando);
+  sh.setAttribute("aria-label", camModo==="foto" ? "Tirar foto" : gravando ? "Parar de gravar" : "Gravar vídeo");
+  $("#camRec").hidden=!gravando; $("#camFlip").disabled=!!gravando;
+  document.querySelectorAll(".camModo button").forEach(b=>b.disabled=!!gravando);
+}
+async function tiraFoto(){
+  const v=$("#camV"); if(!v.videoWidth) return;
+  const sc=Math.min(1, 1280/Math.max(v.videoWidth,v.videoHeight)), c=document.createElement("canvas");
+  c.width=Math.round(v.videoWidth*sc); c.height=Math.round(v.videoHeight*sc); c.getContext("2d").drawImage(v,0,0,c.width,c.height);
+  const cam=$("#cam"); cam.classList.remove("flash"); void cam.offsetWidth; cam.classList.add("flash");
+  const url=await canvasParaFoto(c); c.width=0; addMidia({tipo:"foto", url});
+}
+const tipoVideo = () => { for(const t of ["video/mp4;codecs=avc1","video/mp4","video/webm;codecs=vp9","video/webm;codecs=vp8","video/webm"]) if(MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(t)) return t; return ""; };
+function gravar(){
+  if(!window.MediaRecorder || !camStream){ toast("Este celular não grava vídeo pelo app. Use “Galeria ou câmera do celular”."); return; }
+  const mime=tipoVideo(), partes=[];
+  let r; try{ r=new MediaRecorder(camStream, Object.assign({videoBitsPerSecond:1800000}, mime?{mimeType:mime}:{})); }catch(e){ toast("Não foi possível gravar vídeo neste celular"); return; }
+  r.ondataavailable = e => { if(e.data && e.data.size) partes.push(e.data); };
+  r.onstop = () => {
+    const type=(r.mimeType||mime||"video/webm").split(";")[0], blob=new Blob(partes,{type});
+    if(blob.size){ if(blob.size>VIDEO_MAX) toast("Vídeo grande demais (máximo 50 MB)"); else addMidia({tipo:"video", blob, mime:type, ext:type.includes("mp4")?"mp4":"webm", url:URL.createObjectURL(blob)}); }
+    if(rec===r) rec=null; camUI();
+  };
+  rec=r; r.start(1000); recIni=Date.now();
+  const tick=()=>{ const s=Math.floor((Date.now()-recIni)/1000); $("#camRec").textContent="● "+pad(Math.floor(s/60))+":"+pad(s%60)+" / 01:00"; if(s>=60) paraGravacao(); };
+  tick(); clearInterval(recT); recT=setInterval(tick, 250); camUI();
+}
+function paraGravacao(){ clearInterval(recT); if(rec && rec.state!=="inactive") rec.stop(); }
+$("#camShot").onclick = () => { if(camModo==="foto") tiraFoto(); else if(rec && rec.state==="recording") paraGravacao(); else gravar(); };
+document.querySelector(".camModo").addEventListener("click", e=>{ const b=e.target.closest("[data-modo]"); if(!b || (rec && rec.state==="recording")) return; camModo=b.dataset.modo; camUI(); });
+$("#camFlip").onclick = async () => { if(rec && rec.state==="recording") return; camFacing = camFacing==="environment" ? "user" : "environment"; try{ await ligaCam(); }catch(e){ camFacing="environment"; toast("Não foi possível trocar de câmera"); ligaCam().catch(()=>{}); } };
+$("#camOk").onclick = fechaCam; $("#camX").onclick = fechaCam;
+document.addEventListener("visibilitychange", ()=>{ if($("#cam").hidden) return;
+  if(document.visibilityState==="hidden"){ paraGravacao(); paraStream(); } else ligaCam().catch(()=>fechaCam()); });
+
+/* ---------- rascunho: se o celular recarregar a página, nada se perde ---------- */
 const RASC=LS+"-rascunho";
-function limpaRascunho(){ try{ localStorage.removeItem(RASC); }catch(e){} }
+function limpaRascunho(manterMidias){ try{ localStorage.removeItem(RASC); }catch(e){} if(!manterMidias) IDB.del("rascunho").catch(()=>{}); }
+let rascMidT;
 function salvaRascunho(){
   const d={pedido:F.pedido.value, cliente:F.cliente.value, cidade:F.cidade.value, volumes:F.volumes.value, data:F.data.value, local:F.local.value, editingId, em:Date.now()};
-  const temFotoNova = fotoMudou && foto && foto.url;
-  if(!editingId && ![d.pedido,d.cliente,d.cidade,d.volumes,d.local].some(v=>String(v).trim()) && !temFotoNova){ limpaRascunho(); return; }
-  try{ localStorage.setItem(RASC, JSON.stringify(Object.assign({}, d, {fotoMudou, foto: temFotoNova ? foto.url : ""}))); }
-  catch(e){ try{ localStorage.setItem(RASC, JSON.stringify(Object.assign({}, d, {fotoMudou:false, foto:"", semFoto:!!temFotoNova}))); }catch(e2){} }
+  const mudouMidia = midias.some(m=>m.novo) || midiasRemovidas.length>0;
+  if(!editingId && ![d.pedido,d.cliente,d.cidade,d.volumes,d.local].some(v=>String(v).trim()) && !mudouMidia){ limpaRascunho(); return; }
+  try{ localStorage.setItem(RASC, JSON.stringify(d)); }catch(e){}
+  clearTimeout(rascMidT); rascMidT=setTimeout(()=>{
+    IDB.set("rascunho", {editingId, em:Date.now(), removidas:midiasRemovidas, midias:midias.map(m=>({mid:m.mid, tipo:m.tipo, ext:m.ext, mime:m.mime, legacy:m.legacy, novo:m.novo, url:m.novo&&m.tipo!=="video"?m.url:"", blob:m.novo&&m.tipo==="video"?m.blob:null}))}).catch(()=>{});
+  }, 200);
 }
 function leRascunho(){ try{ const d=JSON.parse(localStorage.getItem(RASC)||"null"); return d && Date.now()-(d.em||0) < 2*864e5 ? d : null; }catch(e){ return null; } }
-function restauraRascunho(d){
-  if(!d) return;
+async function restauraRascunho(d, rmP){
+  if(!d) { IDB.del("rascunho").catch(()=>{}); return; }
   F.pedido.value=d.pedido||""; F.cliente.value=d.cliente||""; F.cidade.value=d.cidade||""; F.volumes.value=d.volumes||""; F.data.value=d.data||""; F.local.value=d.local||"";
   if(d.editingId){ editingId=d.editingId; $("#formTitle").textContent="Editar agendamento"; $("#fSave").textContent="Salvar alterações"; $("#fCancel").hidden=false; }
-  if(d.foto && safeUrl(d.foto)){ setFoto({url:d.foto}); fotoMudou=true; $("#fotoStatus").textContent="Foto anexada."; }
-  else if(d.semFoto) $("#fotoStatus").textContent="A foto não coube na memória do aparelho: tire de novo.";
-  salvaRascunho(); location.hash="novo";
-  setTimeout(()=>toast("Recuperei o cadastro que estava em andamento"+(d.foto?"":(d.semFoto?". Tire a foto de novo.":""))), 300);
+  location.hash="novo";
+  const rm = await rmP;
+  if(rm && (rm.editingId||null)===(d.editingId||null)){
+    midiasRemovidas = rm.removidas||[];
+    midias = (rm.midias||[]).map(m=>Object.assign({}, m, {url: m.tipo==="video" ? (m.blob?URL.createObjectURL(m.blob):"") : (m.url||"")})).filter(m=>!m.novo || m.url);
+    midias.filter(m=>!m.novo).forEach(m=>urlMidia(d.editingId, m).then(u=>{ m.url=u; renderMidias(); }).catch(()=>{}));
+  } else if(d.editingId){ const it=items.find(x=>x.id===d.editingId); if(it){ midias=midiasDe(it).map(m=>({mid:m.id, tipo:m.tipo, ext:m.ext, legacy:!!m.legacy, novo:false, url:""})); midias.forEach(m=>urlMidia(it.id,m).then(u=>{ m.url=u; renderMidias(); }).catch(()=>{})); } }
+  renderMidias(); salvaRascunho();
+  setTimeout(()=>toast("Recuperei o cadastro que estava em andamento"), 300);
 }
 $("#form").addEventListener("input", salvaRascunho);
-$("#form").addEventListener("change", e=>{ if(e.target.id!=="fFoto") salvaRascunho(); });
+$("#form").addEventListener("change", e=>{ if(e.target.id!=="fGal") salvaRascunho(); });
 document.addEventListener("visibilitychange", ()=>{ if(document.visibilityState==="hidden" && location.hash==="#novo") salvaRascunho(); });
 
 $("#form").addEventListener("submit", async e=>{
@@ -737,11 +914,20 @@ $("#form").addEventListener("submit", async e=>{
   if(pedidoExistente(v.pedido)){ avisaDuplicado(true); $("#ePedido").textContent="Esse pedido já está cadastrado."; return; }
   const old = items.find(x=>x.id===editingId);
   const it = Object.assign({}, old||{status:"pendente", criadoEm:Date.now()}, v, {id: editingId||uid(), cliente:v.cliente.toUpperCase(), cidade:v.cidade.toUpperCase(), atualizadoEm:Date.now()});
-  if(fotoMudou) it.temFoto = !!(foto && foto.url);
   $("#fSave").disabled=true;
-  try{ if(fotoMudou) await putFoto(it.id, foto && foto.url || ""); await saveItem(it); await garanteCliente(it.cliente).catch(()=>{}); toast(editingId?"Alterações salvas":(it.data?"Agendamento salvo":"Salvo em Pendentes: falta marcar o dia")); const volta = editingId ? "inicio" : "novo"; resetForm(); if(volta==="novo") window.scrollTo(0,0); else location.hash="inicio"; }
-  catch(err){ toast("Não foi possível salvar. Tente de novo."); }
-  $("#fSave").disabled=false;
+  try{
+    const novos=midias.filter(m=>m.novo);
+    for(const m of midiasRemovidas) await apagaMidia(it.id, m).catch(()=>{});
+    midiasRemovidas=[];
+    for(let i=0;i<novos.length;i++){ const m=novos[i];
+      $("#fotoStatus").textContent = `Enviando ${m.tipo==="video"?"vídeo":"foto"} ${i+1} de ${novos.length}…`;
+      if(m.tipo==="video") await enviaVideo(it.id, m); else await putFoto(fotoKey(it.id,m), m.url);
+      m.novo=false; }
+    it.midias = midias.map(m=>Object.assign({id:m.mid, tipo:m.tipo}, m.ext?{ext:m.ext}:{}, m.legacy?{legacy:true}:{}));
+    it.temFoto = it.midias.length>0;
+    await saveItem(it); await garanteCliente(it.cliente).catch(()=>{}); toast(editingId?"Alterações salvas":(it.data?"Agendamento salvo":"Salvo em Pendentes: falta marcar o dia")); const volta = editingId ? "inicio" : "novo"; resetForm(); if(volta==="novo") window.scrollTo(0,0); else location.hash="inicio"; }
+  catch(err){ toast(err && err.video ? "Não foi possível enviar o vídeo. No Supabase, rode o supabase.sql atualizado (ele cria o espaço dos vídeos)." : "Não foi possível salvar. Tente de novo."); }
+  $("#fSave").disabled=false; renderMidias();
 });
 
 /* ---------- importar lista ---------- */
@@ -922,7 +1108,7 @@ function route(){
   window.scrollTo(0,0);
 }
 window.addEventListener("hashchange", route);
-{ const rasc=leRascunho(); resetForm(); restauraRascunho(rasc); } route(); render();
+{ const rasc=leRascunho(), rmP=IDB.get("rascunho").catch(()=>null); resetForm(true); restauraRascunho(rasc, rmP); } route(); render();
 (document.fonts ? document.fonts.ready : Promise.resolve()).then(drawPoster);
 setInterval(render, 60000);
 initStore();

@@ -82,6 +82,8 @@ Para configurar (uma vez): rode o `supabase.sql` atualizado no SQL Editor do Sup
 
 **As fotos ficam onde?** No próprio banco, já reduzidas (cerca de 100 KB cada), carregadas só quando você abre o agendamento.
 
+**Várias fotos e vídeos:** no formulário, toque em **+ Adicionar** para abrir a câmera do próprio app (Foto ou Vídeo, até 1 minuto). Pode tirar várias seguidas; toque no **×** para apagar a que não ficou boa. Também dá para escolher da galeria. Para os vídeos funcionarem, rode de novo o `supabase.sql` atualizado no Supabase (ele cria o espaço "midias" para os vídeos, até 50 MB cada). Fotos funcionam sem isso.
+
 **Testar antes de configurar:** se o `config.js` estiver vazio, o app abre em "modo de teste", salvando só no aparelho.
 
 ## Arquivos desta pasta
