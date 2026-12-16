@@ -646,7 +646,7 @@ document.addEventListener("click", e=>{ const c = e.target.closest(".card[data-i
 const F = { pedido:$("#fPedido"), cliente:$("#fCliente"), cidade:$("#fCidade"), volumes:$("#fVolumes"), data:$("#fData"), local:$("#fLocal") };
 F.pedido.addEventListener("input", ()=>{ F.pedido.value = F.pedido.value.replace(/\D/g,"").slice(0,6); });
 function setFoto(f){ foto=f; const p=$("#fFotoPrev"); if(f && safeUrl(f.url)){ p.src=f.url; p.hidden=false; $("#fFotoDel").hidden=false; } else { p.hidden=true; p.removeAttribute("src"); $("#fFotoDel").hidden=true; } }
-function resetForm(){ $("#form").reset(); F.data.value=""; editingId=null; setFoto(null); fotoMudou=false; $("#formTitle").textContent="Novo agendamento"; $("#fSave").textContent="Salvar agendamento"; $("#fCancel").hidden=true; $("#fotoStatus").textContent=""; document.querySelectorAll(".err").forEach(e=>e.textContent=""); }
+function resetForm(){ limpaRascunho(); $("#form").reset(); F.data.value=""; editingId=null; setFoto(null); fotoMudou=false; $("#formTitle").textContent="Novo agendamento"; $("#fSave").textContent="Salvar agendamento"; $("#fCancel").hidden=true; $("#fotoStatus").textContent=""; document.querySelectorAll(".err").forEach(e=>e.textContent=""); }
 function startEdit(it){
   location.hash="novo"; editingId=it.id;
   F.pedido.value=it.pedido||""; F.cliente.value=it.cliente||""; F.cidade.value=it.cidade||""; F.volumes.value=it.volumes||""; F.local.value=it.local||"";
@@ -656,22 +656,58 @@ function startEdit(it){
   $("#formTitle").textContent="Editar agendamento"; $("#fSave").textContent="Salvar alterações"; $("#fCancel").hidden=false;
 }
 $("#fCancel").onclick = ()=>{ resetForm(); location.hash="inicio"; };
-$("#fFotoDel").onclick = ()=>{ setFoto(null); fotoMudou=true; $("#fFoto").value=""; };
-function shrink(file, max, q){
-  return new Promise((res,rej)=>{ const u=URL.createObjectURL(file), im=new Image();
-    im.onload=()=>{ const s=Math.min(1,max/Math.max(im.width,im.height)), c=document.createElement("canvas"); c.width=Math.round(im.width*s); c.height=Math.round(im.height*s); c.getContext("2d").drawImage(im,0,0,c.width,c.height); URL.revokeObjectURL(u); res(c); };
-    im.onerror=()=>{ URL.revokeObjectURL(u); rej(new Error("img")); }; im.src=u; });
+$("#fFotoDel").onclick = ()=>{ setFoto(null); fotoMudou=true; $("#fFoto").value=""; salvaRascunho(); };
+/* Reduz a foto gastando pouca memória: o celular pode descartar a página se faltar memória */
+async function shrink(file, max){
+  let src, w, h, fechar=()=>{};
+  if(window.createImageBitmap){
+    try{ const bm=await createImageBitmap(file, {resizeWidth:max*2, resizeQuality:"medium"}); src=bm; w=bm.width; h=bm.height; fechar=()=>bm.close(); }catch(e){ src=null; }
+  }
+  if(!src){
+    src = await new Promise((res,rej)=>{ const u=URL.createObjectURL(file), im=new Image(); im.onload=()=>{ URL.revokeObjectURL(u); res(im); }; im.onerror=()=>{ URL.revokeObjectURL(u); rej(new Error("img")); }; im.src=u; });
+    w=src.naturalWidth; h=src.naturalHeight;
+  }
+  const sc=Math.min(1, max/Math.max(w,h)), c=document.createElement("canvas");
+  c.width=Math.round(w*sc); c.height=Math.round(h*sc); c.getContext("2d").drawImage(src,0,0,c.width,c.height); fechar();
+  return c;
 }
+function reduzCanvas(c0, max){ const sc=Math.min(1, max/Math.max(c0.width,c0.height)), c=document.createElement("canvas"); c.width=Math.round(c0.width*sc); c.height=Math.round(c0.height*sc); c.getContext("2d").drawImage(c0,0,0,c.width,c.height); return c; }
 $("#fFoto").addEventListener("change", async e=>{
   const file=e.target.files[0]; if(!file) return;
   $("#fotoStatus").textContent="Preparando foto…"; $("#fSave").disabled=true;
   try{
-    let c = await shrink(file,1000,.6), u = c.toDataURL("image/jpeg",.6);
-    if(u.length>600000){ c = await shrink(file,700,.5); u = c.toDataURL("image/jpeg",.5); }
-    setFoto({url:u}); fotoMudou=true; $("#fotoStatus").textContent="Foto anexada.";
-  }catch(err){ $("#fotoStatus").textContent="Não foi possível ler a foto."; }
+    let c = await shrink(file,1000), u = c.toDataURL("image/jpeg",.6);
+    if(u.length>600000){ const c2=reduzCanvas(c,700); u = c2.toDataURL("image/jpeg",.5); c2.width=0; }
+    c.width=0; e.target.value="";
+    setFoto({url:u}); fotoMudou=true; $("#fotoStatus").textContent="Foto anexada."; salvaRascunho();
+  }catch(err){ $("#fotoStatus").textContent="Não foi possível ler a foto. Tente de novo."; }
   $("#fSave").disabled=false;
 });
+
+/* ---------- rascunho: se o celular recarregar a página (ao abrir a câmera), nada se perde ---------- */
+const RASC=LS+"-rascunho";
+function limpaRascunho(){ try{ localStorage.removeItem(RASC); }catch(e){} }
+function salvaRascunho(){
+  const d={pedido:F.pedido.value, cliente:F.cliente.value, cidade:F.cidade.value, volumes:F.volumes.value, data:F.data.value, local:F.local.value, editingId, em:Date.now()};
+  const temFotoNova = fotoMudou && foto && foto.url;
+  if(!editingId && ![d.pedido,d.cliente,d.cidade,d.volumes,d.local].some(v=>String(v).trim()) && !temFotoNova){ limpaRascunho(); return; }
+  try{ localStorage.setItem(RASC, JSON.stringify(Object.assign({}, d, {fotoMudou, foto: temFotoNova ? foto.url : ""}))); }
+  catch(e){ try{ localStorage.setItem(RASC, JSON.stringify(Object.assign({}, d, {fotoMudou:false, foto:"", semFoto:!!temFotoNova}))); }catch(e2){} }
+}
+function leRascunho(){ try{ const d=JSON.parse(localStorage.getItem(RASC)||"null"); return d && Date.now()-(d.em||0) < 2*864e5 ? d : null; }catch(e){ return null; } }
+function restauraRascunho(d){
+  if(!d) return;
+  F.pedido.value=d.pedido||""; F.cliente.value=d.cliente||""; F.cidade.value=d.cidade||""; F.volumes.value=d.volumes||""; F.data.value=d.data||""; F.local.value=d.local||"";
+  if(d.editingId){ editingId=d.editingId; $("#formTitle").textContent="Editar agendamento"; $("#fSave").textContent="Salvar alterações"; $("#fCancel").hidden=false; }
+  if(d.foto && safeUrl(d.foto)){ setFoto({url:d.foto}); fotoMudou=true; $("#fotoStatus").textContent="Foto anexada."; }
+  else if(d.semFoto) $("#fotoStatus").textContent="A foto não coube na memória do aparelho: tire de novo.";
+  salvaRascunho(); location.hash="novo";
+  setTimeout(()=>toast("Recuperei o cadastro que estava em andamento"+(d.foto?"":(d.semFoto?". Tire a foto de novo.":""))), 300);
+}
+$("#form").addEventListener("input", salvaRascunho);
+$("#form").addEventListener("change", e=>{ if(e.target.id!=="fFoto") salvaRascunho(); });
+document.addEventListener("visibilitychange", ()=>{ if(document.visibilityState==="hidden" && location.hash==="#novo") salvaRascunho(); });
+
 $("#form").addEventListener("submit", async e=>{
   e.preventDefault();
   const v = { pedido:F.pedido.value.trim(), cliente:F.cliente.value.trim(), cidade:F.cidade.value.trim(), volumes:parseInt(F.volumes.value,10), data:F.data.value, local:F.local.value.trim() };
@@ -865,7 +901,7 @@ function route(){
   window.scrollTo(0,0);
 }
 window.addEventListener("hashchange", route);
-resetForm(); route(); render();
+{ const rasc=leRascunho(); resetForm(); restauraRascunho(rasc); } route(); render();
 (document.fonts ? document.fonts.ready : Promise.resolve()).then(drawPoster);
 setInterval(render, 60000);
 initStore();
