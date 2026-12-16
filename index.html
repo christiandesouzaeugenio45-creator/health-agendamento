@@ -644,9 +644,29 @@ document.addEventListener("click", e=>{ const c = e.target.closest(".card[data-i
 
 /* ---------- formulário ---------- */
 const F = { pedido:$("#fPedido"), cliente:$("#fCliente"), cidade:$("#fCidade"), volumes:$("#fVolumes"), data:$("#fData"), local:$("#fLocal") };
-F.pedido.addEventListener("input", ()=>{ F.pedido.value = F.pedido.value.replace(/\D/g,"").slice(0,6); });
+F.pedido.addEventListener("input", ()=>{ F.pedido.value = F.pedido.value.replace(/\D/g,"").slice(0,6); if(F.pedido.value.length===6) avisaDuplicado(); else pedAvisado=""; });
+/* pedido já cadastrado: avisa assim que os 6 números são digitados */
+let pedAvisado="";
+const pedidoExistente = ped => items.find(i=>String(i.pedido)===ped && i.id!==editingId);
+function avisaDuplicado(forcar){
+  const ped=F.pedido.value.trim(); if(ped.length!==6 || (!forcar && pedAvisado===ped)) return false;
+  const ex=pedidoExistente(ped); if(!ex) return false;
+  pedAvisado=ped; F.pedido.blur();
+  const foi = ex.status==="expedido";
+  $("#sheet").innerHTML = `<h2 style="font-size:30px">Pedido já existente</h2>
+    <p style="margin:0;font-size:18px">O pedido <b class="num" style="font-size:24px;letter-spacing:.06em">${esc(ped)}</b> já está cadastrado${foi?" e já foi para a rota (está no Histórico)":` para <b>${esc(ex.cliente)}</b> · ${esc(fmtDia(ex.data))}`}.</p>
+    ${foi?"":`<p style="margin:0;font-size:18px;font-weight:600">Quer que eu te traga ele?</p>`}
+    <div class="row">${foi?"":`<button class="btn" data-a="sim">Sim</button>`}<button class="btn ghost" data-a="fechar">Fechar</button></div>`;
+  $("#modal").classList.add("on");
+  $("#sheet").onclick = e => {
+    const a=e.target.closest("[data-a]")?.dataset.a; if(!a) return;
+    if(a==="fechar"){ closeModal(); F.pedido.focus(); return; }
+    if(a==="sim"){ closeModal(); resetForm(); $("#q").value=ped; location.hash="todos"; setTimeout(()=>{ renderAll(); openDetail(ex.id); }, 60); }
+  };
+  return true;
+}
 function setFoto(f){ foto=f; const p=$("#fFotoPrev"); if(f && safeUrl(f.url)){ p.src=f.url; p.hidden=false; $("#fFotoDel").hidden=false; } else { p.hidden=true; p.removeAttribute("src"); $("#fFotoDel").hidden=true; } }
-function resetForm(){ limpaRascunho(); $("#form").reset(); F.data.value=""; editingId=null; setFoto(null); fotoMudou=false; $("#formTitle").textContent="Novo agendamento"; $("#fSave").textContent="Salvar agendamento"; $("#fCancel").hidden=true; $("#fotoStatus").textContent=""; document.querySelectorAll(".err").forEach(e=>e.textContent=""); }
+function resetForm(){ limpaRascunho(); pedAvisado=""; $("#form").reset(); F.data.value=""; editingId=null; setFoto(null); fotoMudou=false; $("#formTitle").textContent="Novo agendamento"; $("#fSave").textContent="Salvar agendamento"; $("#fCancel").hidden=true; $("#fotoStatus").textContent=""; document.querySelectorAll(".err").forEach(e=>e.textContent=""); }
 function startEdit(it){
   location.hash="novo"; editingId=it.id;
   F.pedido.value=it.pedido||""; F.cliente.value=it.cliente||""; F.cidade.value=it.cidade||""; F.volumes.value=it.volumes||""; F.local.value=it.local||"";
@@ -714,6 +734,7 @@ $("#form").addEventListener("submit", async e=>{
   const errs = { Pedido: /^\d{6}$/.test(v.pedido)?"":"O pedido precisa ter exatamente 6 números.", Cliente: v.cliente?"":"Informe o cliente.", Cidade: v.cidade?"":"Informe a cidade.", Volumes: v.volumes>0?"":"Informe a quantidade de volumes." };
   let ok=true; for(const k in errs){ $("#e"+k).textContent=errs[k]; if(errs[k]) ok=false; }
   if(!ok){ toast("Confira os campos obrigatórios"); return; }
+  if(pedidoExistente(v.pedido)){ avisaDuplicado(true); $("#ePedido").textContent="Esse pedido já está cadastrado."; return; }
   const old = items.find(x=>x.id===editingId);
   const it = Object.assign({}, old||{status:"pendente", criadoEm:Date.now()}, v, {id: editingId||uid(), cliente:v.cliente.toUpperCase(), cidade:v.cidade.toUpperCase(), atualizadoEm:Date.now()});
   if(fotoMudou) it.temFoto = !!(foto && foto.url);
