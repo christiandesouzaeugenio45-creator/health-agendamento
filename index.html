@@ -839,12 +839,20 @@ async function ligaCam(){
   const v=$("#camV"); v.srcObject=camStream; await v.play().catch(()=>{});
 }
 function paraStream(){ if(camStream){ camStream.getTracks().forEach(t=>t.stop()); camStream=null; } }
+let micStream=null, micAviso=false;
+async function ligaMic(){
+  if(micStream && micStream.getAudioTracks().some(t=>t.readyState==="live")) return micStream;
+  try{ micStream = await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true, noiseSuppression:true, autoGainControl:true}, video:false}); }
+  catch(e){ micStream=null; if(!micAviso){ micAviso=true; toast(e && e.name==="NotAllowedError" ? "Microfone bloqueado: o vídeo vai sair sem som. Permita o microfone nas configurações do navegador." : "Não consegui ligar o microfone: o vídeo vai sair sem som.", 5000); } }
+  return micStream;
+}
+function paraMic(){ if(micStream){ micStream.getTracks().forEach(t=>t.stop()); micStream=null; } }
 async function abreCam(){
   $("#cam").hidden=false; document.body.style.overflow="hidden"; camUI(); renderMidias();
-  try{ await ligaCam(); }
+  try{ await ligaCam(); if(camModo==="video") ligaMic(); }
   catch(e){ fechaCam(); toast(e && e.name==="NotAllowedError" ? "Permita o uso da câmera para este site nas configurações do navegador, ou use “Galeria ou câmera do celular”." : "Não consegui abrir a câmera aqui. Use “Galeria ou câmera do celular”."); }
 }
-function fechaCam(){ paraGravacao(); paraStream(); $("#camV").srcObject=null; $("#cam").hidden=true; document.body.style.overflow=""; }
+function fechaCam(){ paraGravacao(); paraStream(); paraMic(); $("#camV").srcObject=null; $("#cam").hidden=true; document.body.style.overflow=""; }
 function camUI(){
   document.querySelectorAll(".camModo button").forEach(b=>b.classList.toggle("on", b.dataset.modo===camModo));
   const sh=$("#camShot"), gravando = rec && rec.state==="recording";
@@ -860,11 +868,16 @@ async function tiraFoto(){
   const cam=$("#cam"); cam.classList.remove("flash"); void cam.offsetWidth; cam.classList.add("flash");
   const url=await canvasParaFoto(c); c.width=0; addMidia({tipo:"foto", url});
 }
-const tipoVideo = () => { for(const t of ["video/mp4;codecs=avc1","video/mp4","video/webm;codecs=vp9","video/webm;codecs=vp8","video/webm"]) if(MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(t)) return t; return ""; };
-function gravar(){
+const tipoVideo = () => { for(const t of ["video/mp4;codecs=avc1,mp4a.40.2","video/mp4","video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/webm"]) if(MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(t)) return t; return ""; };
+let iniciando=false;
+async function gravar(){
   if(!window.MediaRecorder || !camStream){ toast("Este celular não grava vídeo pelo app. Use “Galeria ou câmera do celular”."); return; }
+  if(iniciando) return; iniciando=true;
+  const mic = await ligaMic(); iniciando=false;
+  if(!camStream || $("#cam").hidden) return;
+  const fonte = new MediaStream([...camStream.getVideoTracks(), ...(mic ? mic.getAudioTracks() : [])]);
   const mime=tipoVideo(), partes=[];
-  let r; try{ r=new MediaRecorder(camStream, Object.assign({videoBitsPerSecond:1800000}, mime?{mimeType:mime}:{})); }catch(e){ toast("Não foi possível gravar vídeo neste celular"); return; }
+  let r; try{ r=new MediaRecorder(fonte, Object.assign({videoBitsPerSecond:1800000, audioBitsPerSecond:96000}, mime?{mimeType:mime}:{})); }catch(e){ toast("Não foi possível gravar vídeo neste celular"); return; }
   r.ondataavailable = e => { if(e.data && e.data.size) partes.push(e.data); };
   r.onstop = () => {
     const type=(r.mimeType||mime||"video/webm").split(";")[0], blob=new Blob(partes,{type});
@@ -877,11 +890,11 @@ function gravar(){
 }
 function paraGravacao(){ clearInterval(recT); if(rec && rec.state!=="inactive") rec.stop(); }
 $("#camShot").onclick = () => { if(camModo==="foto") tiraFoto(); else if(rec && rec.state==="recording") paraGravacao(); else gravar(); };
-document.querySelector(".camModo").addEventListener("click", e=>{ const b=e.target.closest("[data-modo]"); if(!b || (rec && rec.state==="recording")) return; camModo=b.dataset.modo; camUI(); });
+document.querySelector(".camModo").addEventListener("click", e=>{ const b=e.target.closest("[data-modo]"); if(!b || (rec && rec.state==="recording")) return; camModo=b.dataset.modo; camUI(); if(camModo==="video") ligaMic(); else paraMic(); });
 $("#camFlip").onclick = async () => { if(rec && rec.state==="recording") return; camFacing = camFacing==="environment" ? "user" : "environment"; try{ await ligaCam(); }catch(e){ camFacing="environment"; toast("Não foi possível trocar de câmera"); ligaCam().catch(()=>{}); } };
 $("#camOk").onclick = fechaCam; $("#camX").onclick = fechaCam;
 document.addEventListener("visibilitychange", ()=>{ if($("#cam").hidden) return;
-  if(document.visibilityState==="hidden"){ paraGravacao(); paraStream(); } else ligaCam().catch(()=>fechaCam()); });
+  if(document.visibilityState==="hidden"){ paraGravacao(); paraStream(); paraMic(); } else ligaCam().catch(()=>fechaCam()); });
 
 /* ---------- rascunho: se o celular recarregar a página, nada se perde ---------- */
 const RASC=LS+"-rascunho";
