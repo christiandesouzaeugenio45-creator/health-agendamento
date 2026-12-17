@@ -339,7 +339,7 @@ const obsDe = nome => String((clientes[keyOf(nome)]||{}).obs||"");
 let confereAdmin = null;
 let fotoMudou = false, items = [], db = null, editingId = null, foto = null, toastT;
 
-function toast(msg){ const t=$("#toast"); t.textContent=msg; t.style.display="block"; clearTimeout(toastT); toastT=setTimeout(()=>t.style.display="none",2600); }
+function toast(msg, ms){ const t=$("#toast"); t.textContent=msg; t.style.display="block"; clearTimeout(toastT); toastT=setTimeout(()=>t.style.display="none",ms||2600); }
 
 /* ---------- armazenamento ---------- */
 const LS="health-agend-v1";
@@ -733,8 +733,18 @@ async function urlMidia(id, meta){
   if(db){ const {data, error} = await db.storage.from("midias").createSignedUrl(videoPath(id,m), 3600); if(error) throw error; return data.signedUrl; }
   const b = await IDB.get("v:"+videoPath(id,m)); return b ? URL.createObjectURL(b) : "";
 }
+function erroVideo(e){
+  const t=String((e&&(e.message||e.error))||"")+" "+String((e&&(e.statusCode||e.status))||"");
+  if(semRede(e||{})||/fetch|network/i.test(t)) return "Sem internet: o vídeo não foi enviado. Tente de novo.";
+  if(/bucket not found/i.test(t)) return "Vídeo não enviado: falta criar o espaço dos vídeos no Supabase (rode o trecho de vídeos do supabase.sql).";
+  if(/row-level security|policy|unauthorized|403/i.test(t)) return "Vídeo não enviado: falta a permissão dos vídeos no Supabase (rode o trecho de vídeos do supabase.sql).";
+  if(/size|too large|413/i.test(t)) return "Vídeo grande demais para o Supabase. Grave um vídeo mais curto.";
+  if(/mime|content type/i.test(t)) return "Formato de vídeo não aceito pelo Supabase (rode o trecho de vídeos do supabase.sql atualizado).";
+  return "Vídeo não enviado. Erro do Supabase: "+t.trim();
+}
 async function enviaVideo(id, m){
-  if(db){ const {error} = await db.storage.from("midias").upload(videoPath(id,m), m.blob, {contentType:m.mime||"video/mp4", upsert:true}); if(error){ const e=new Error("video"); e.video=true; e.detalhe=error; throw e; } return; }
+  if(db){ const ct=String(m.mime||"video/mp4").split(";")[0].trim()||"video/mp4";
+    const {error} = await db.storage.from("midias").upload(videoPath(id,m), m.blob, {contentType:ct, upsert:true}); if(error){ const e=new Error("video"); e.video=true; e.detalhe=error; throw e; } return; }
   await IDB.set("v:"+videoPath(id,m), m.blob);
 }
 async function apagaMidia(id, meta){
@@ -752,7 +762,7 @@ function tileMidia(m){
 function renderMidias(){
   $("#fMidias").innerHTML = midias.map(tileMidia).join("") + `<button type="button" class="mt add" id="fAdd" aria-label="Adicionar foto ou vídeo"><b>+</b>${midias.length?"Adicionar":"Foto ou vídeo"}</button>`;
   $("#camStrip").innerHTML = midias.slice().reverse().map(tileMidia).join("");
-  if(!$("#fSave").disabled) $("#fotoStatus").textContent = midias.length ? contaMidias(midias)+" anexad"+(midias.length===1?"a":"as")+". Toque no × para apagar." : "";
+  if(!$("#fSave").disabled) $("#fotoStatus").style.color="", $("#fotoStatus").textContent = midias.length ? contaMidias(midias)+" anexad"+(midias.length===1?"a":"as")+". Toque no × para apagar." : "";
 }
 function addMidia(m){ m.mid=uid(); m.novo=true; midias.push(m); renderMidias(); salvaRascunho(); }
 function removeMidia(mid){
@@ -914,7 +924,7 @@ $("#form").addEventListener("submit", async e=>{
   if(pedidoExistente(v.pedido)){ avisaDuplicado(true); $("#ePedido").textContent="Esse pedido já está cadastrado."; return; }
   const old = items.find(x=>x.id===editingId);
   const it = Object.assign({}, old||{status:"pendente", criadoEm:Date.now()}, v, {id: editingId||uid(), cliente:v.cliente.toUpperCase(), cidade:v.cidade.toUpperCase(), atualizadoEm:Date.now()});
-  $("#fSave").disabled=true;
+  $("#fSave").disabled=true; let erroMsg="";
   try{
     const novos=midias.filter(m=>m.novo);
     for(const m of midiasRemovidas) await apagaMidia(it.id, m).catch(()=>{});
@@ -926,8 +936,9 @@ $("#form").addEventListener("submit", async e=>{
     it.midias = midias.map(m=>Object.assign({id:m.mid, tipo:m.tipo}, m.ext?{ext:m.ext}:{}, m.legacy?{legacy:true}:{}));
     it.temFoto = it.midias.length>0;
     await saveItem(it); await garanteCliente(it.cliente).catch(()=>{}); toast(editingId?"Alterações salvas":(it.data?"Agendamento salvo":"Salvo em Pendentes: falta marcar o dia")); const volta = editingId ? "inicio" : "novo"; resetForm(); if(volta==="novo") window.scrollTo(0,0); else location.hash="inicio"; }
-  catch(err){ toast(err && err.video ? "Não foi possível enviar o vídeo. No Supabase, rode o supabase.sql atualizado (ele cria o espaço dos vídeos)." : "Não foi possível salvar. Tente de novo."); }
+  catch(err){ if(err && err.video){ erroMsg=erroVideo(err.detalhe); toast(erroMsg, 7000); } else toast("Não foi possível salvar. Tente de novo."); }
   $("#fSave").disabled=false; renderMidias();
+  if(erroMsg){ const st=$("#fotoStatus"); st.textContent=erroMsg; st.style.color="var(--red)"; }
 });
 
 /* ---------- importar lista ---------- */

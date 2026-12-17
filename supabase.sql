@@ -147,8 +147,8 @@ create trigger bloqueia_troca_senha_equipe before update on auth.users
 -- só a equipe lê e grava. Limite de 50 MB por vídeo.
 -- ============================================================
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
-values ('midias', 'midias', false, 52428800, array['video/mp4','video/webm','video/quicktime','video/3gpp','video/x-matroska'])
-on conflict (id) do update set public = false, file_size_limit = excluded.file_size_limit, allowed_mime_types = excluded.allowed_mime_types;
+values ('midias', 'midias', false, 52428800, null)
+on conflict (id) do update set public = false, file_size_limit = excluded.file_size_limit, allowed_mime_types = null;
 
 drop policy if exists "midias da equipe" on storage.objects;
 create policy "midias da equipe" on storage.objects for all to authenticated
