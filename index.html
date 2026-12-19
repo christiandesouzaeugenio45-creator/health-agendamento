@@ -202,7 +202,7 @@ try{ const c=localStorage.getItem("health-agend-v1-cor"); if(/^#[0-9a-f]{6}$/i.t
     <div class="fld"><label for="fCliente">Cliente <span class="req">*</span></label><input id="fCliente" list="dlCli" autocomplete="off"><span class="err" id="eCliente"></span><div class="obs" id="cliObs" hidden></div></div>
     <div class="fld"><label for="fCidade">Cidade <span class="req">*</span></label><input id="fCidade" list="dlCid" autocomplete="off"><span class="err" id="eCidade"></span></div>
     <div class="fld"><label for="fVolumes">Volumes <span class="req">*</span></label><input id="fVolumes" type="number" inputmode="numeric" min="1" step="1"><span class="err" id="eVolumes"></span></div>
-    <div class="fld"><label for="fPaletes">Quantidade de paletes <span class="hint">(opcional)</span></label><input id="fPaletes" type="number" inputmode="numeric" min="1" step="1"><span class="err" id="ePaletes"></span></div>
+    <div class="fld"><label for="fPaletes">Quantidade de paletes <span class="req">*</span></label><input id="fPaletes" type="number" inputmode="numeric" min="1" step="1"><span class="err" id="ePaletes"></span></div>
     <div class="fld"><label for="fData">Dia da rota <span class="hint">(opcional)</span></label><input id="fData" type="date">
       <span class="hint">Deixe em branco: o agendamento vai para a aba Pendentes, onde a pessoa responsável marca o dia.</span><span class="err" id="eData"></span></div>
     <div class="fld full"><label for="fLocal">Local no barracão <span class="hint">(opcional)</span></label><input id="fLocal" placeholder="Ex.: Rua 3, perto da doca 2"></div>
@@ -932,8 +932,8 @@ document.addEventListener("visibilitychange", ()=>{ if(document.visibilityState=
 
 $("#form").addEventListener("submit", async e=>{
   e.preventDefault();
-  const v = { pedido:F.pedido.value.trim(), cliente:F.cliente.value.trim(), cidade:F.cidade.value.trim(), volumes:parseInt(F.volumes.value,10), paletes:F.paletes.value.trim()===""?null:parseInt(F.paletes.value,10), data:F.data.value, local:F.local.value.trim() };
-  const errs = { Pedido: /^\d{6}$/.test(v.pedido)?"":"O pedido precisa ter exatamente 6 números.", Cliente: v.cliente?"":"Informe o cliente.", Cidade: v.cidade?"":"Informe a cidade.", Volumes: v.volumes>0?"":"Informe a quantidade de volumes.", Paletes: v.paletes===null||v.paletes>0?"":"Informe um número de paletes maior que zero, ou deixe em branco." };
+  const v = { pedido:F.pedido.value.trim(), cliente:F.cliente.value.trim(), cidade:F.cidade.value.trim(), volumes:parseInt(F.volumes.value,10), paletes:parseInt(F.paletes.value,10), data:F.data.value, local:F.local.value.trim() };
+  const errs = { Pedido: /^\d{6}$/.test(v.pedido)?"":"O pedido precisa ter exatamente 6 números.", Cliente: v.cliente?"":"Informe o cliente.", Cidade: v.cidade?"":"Informe a cidade.", Volumes: v.volumes>0?"":"Informe a quantidade de volumes.", Paletes: v.paletes>0?"":"Informe a quantidade de paletes." };
   let ok=true; for(const k in errs){ $("#e"+k).textContent=errs[k]; if(errs[k]) ok=false; }
   if(!ok){ toast("Confira os campos obrigatórios"); return; }
   if(pedidoExistente(v.pedido)){ avisaDuplicado(true); $("#ePedido").textContent="Esse pedido já está cadastrado."; return; }
