@@ -708,27 +708,75 @@ function fotosPara(it){ // carrega as fotos do agendamento como arquivos, antes 
     urlMidia(it.id, m).then(u=>safeUrl(u)?fetch(u):null).then(r=>r&&r.blob()).then(b=>{ if(b) lst[i]=new File([b], `pedido-${it.pedido}-${i+1}.jpg`, {type:b.type||"image/jpeg"}); }).catch(()=>{}); });
   return lst;
 }
+async function carregaImg(u){ const im=new Image(); im.src=u; await im.decode(); return im; }
+async function cartaoImagem(it){ // uma imagem por agendamento: fotos + dados escritos nela
+  const W=1080, P=56, c=document.createElement("canvas"), g=c.getContext("2d");
+  const fotos=[]; for(const m of midiasDe(it)){ if(m.tipo==="video" || fotos.length>=4) continue; try{ const u=await urlMidia(it.id,m); if(safeUrl(u)) fotos.push(await carregaImg(u)); }catch(e){} }
+  const fH = fotos.length ? 810 : 0;
+  const linhas = [["Cliente", it.cliente], ["Cidade", it.cidade||"A informar"], ["Volumes", String(it.volumes)], ["Paletes", it.paletes?String(it.paletes):"—"],
+    ["Data da rota", it.data?ddmm(it.data):"A definir"]].concat(it.local?[["Local", it.local]]:[]);
+  const obs=obsDe(it.cliente);
+  g.font="500 34px Barlow, sans-serif";
+  const quebra=(t,max)=>{ const out=[]; let l=""; for(const w of String(t).split(/\s+/)){ const n=l?l+" "+w:w; if(g.measureText(n).width>max && l){ out.push(l); l=w; } else l=n; } if(l) out.push(l); return out; };
+  const obsL = obs ? quebra("Obs.: "+obs, W-2*P-40) : [];
+  const H = fH + 200 + linhas.length*62 + (obsL.length? obsL.length*44+50 : 0) + 40;
+  c.width=W; c.height=H;
+  g.fillStyle="#ffffff"; g.fillRect(0,0,W,H);
+  const cobre=(im,x,y,w,h)=>{ const r=Math.max(w/im.naturalWidth,h/im.naturalHeight), sw=w/r, sh=h/r; g.drawImage(im,(im.naturalWidth-sw)/2,(im.naturalHeight-sh)/2,sw,sh,x,y,w,h); };
+  if(fotos.length===1) cobre(fotos[0],0,0,W,fH);
+  else if(fotos.length){ const cols=2, rows=fotos.length>2?2:1, w=(W-6)/cols, h=(fH-(rows-1)*6)/rows;
+    fotos.forEach((im,k)=>cobre(im,(k%cols)*(w+6),Math.floor(k/cols)*(h+6),fotos.length===3&&k===2?W:w,h)); }
+  const cor=corDe(it.cliente);
+  g.fillStyle=cor; g.fillRect(0,fH,W,170);
+  g.fillStyle=txtOn(cor); g.font="700 96px 'Barlow Condensed', sans-serif"; g.textBaseline="middle";
+  g.fillText(it.pedido, P, fH+70);
+  g.font="700 44px 'Barlow Condensed', sans-serif"; g.fillText(String(it.cliente).slice(0,40), P, fH+138);
+  let y=fH+200+20; g.textBaseline="alphabetic";
+  for(const [k,v] of linhas){ g.fillStyle="#5d6168"; g.font="500 34px Barlow, sans-serif"; g.fillText(k, P, y+20);
+    g.fillStyle="#17191c"; g.font="700 40px Barlow, sans-serif"; g.fillText(String(v).slice(0,34), P+320, y+20); y+=62; }
+  if(obsL.length){ y+=10; g.fillStyle="#e3eefc"; g.fillRect(P-16,y-6,W-2*P+32,obsL.length*44+30); g.fillStyle="#17191c"; g.font="500 34px Barlow, sans-serif";
+    obsL.forEach((l,k)=>g.fillText(l,P+4,y+36+k*44)); }
+  const b=await new Promise(r=>c.toBlob(r,"image/jpeg",0.85)); c.width=0;
+  return new File([b], `pedido-${it.pedido}.jpg`, {type:"image/jpeg"});
+}
 function zapDia(chave){
   const t=today(), base=items.filter(i=>i.status!=="expedido");
   const lst = (chave==="atrasados" ? base.filter(i=>i.data && i.data<t) : base.filter(i=>i.data===chave)).sort((a,b)=>(a.data||"").localeCompare(b.data||"")||String(a.cliente).localeCompare(String(b.cliente)));
   if(!lst.length) return toast("Nenhum agendamento nesse dia");
   const titulo = chave==="atrasados" ? "Atrasados" : nomeDia(chave)+" · "+ddmm(chave);
-  const fotos = lst.map(fotosPara), feitos=new Set(); let at=0;
+  let modo="todos", cartoes=null, erroPrep=false, feitos=new Set(), at=0, fotos=null;
+  const podeArquivos = !!(navigator.share && navigator.canShare);
   const desenha = () => {
-    const fim = at>=lst.length, it=lst[at];
-    $("#sheet").innerHTML = `<h3 style="margin:0 0 4px">Mandar no WhatsApp</h3><div class="hint">${esc(titulo)} · cada agendamento vai em uma mensagem separada</div>
-      <div class="zapFila">${lst.map((x,i)=>`<div class="${i===at?"at":""} ${feitos.has(i)?"ok":""}"><span><b>${esc(x.pedido)}</b> · ${esc(x.cliente)}</span><span>${feitos.has(i)?"✓ enviado":i===at?"próximo":""}</span></div>`).join("")}</div>
-      ${fim ? `<p><b>Pronto!</b> ${feitos.size} de ${lst.length} enviados.</p><button class="btn wide" data-z="close">Fechar</button>`
-            : `<button class="btn zap" data-z="env">Enviar ${at+1} de ${lst.length}: pedido ${esc(it.pedido)}</button>
-               <div class="row" style="margin-top:10px"><button class="btn ghost" data-z="pula">Pular este</button><button class="btn ghost" data-z="close">Fechar</button></div>
-               <p class="hint">Depois de enviar no WhatsApp, volte para cá e toque no botão verde para mandar o próximo.</p>`}`;
+    const fila = `<div class="zapFila">${lst.map((x,i)=>`<div class="${modo==="um"&&i===at?"at":""} ${feitos.has(i)?"ok":""}"><span><b>${esc(x.pedido)}</b> · ${esc(x.cliente)}</span><span>${feitos.has(i)?"✓ enviado":modo==="um"&&i===at?"próximo":""}</span></div>`).join("")}</div>`;
+    let corpo;
+    if(modo==="todos"){
+      corpo = !podeArquivos ? `<p class="hint">Este aparelho não manda várias imagens de uma vez pelo navegador. Use “Enviar um por um”.</p>`
+        : cartoes ? `<button class="btn zap" data-z="todos">Enviar todos de uma vez (${lst.length})</button><p class="hint">Cada agendamento vira uma imagem com a foto e os dados. No WhatsApp, escolha o contato ou grupo: cada imagem chega como uma mensagem separada.</p>`
+        : erroPrep ? `<p class="hint">Não consegui preparar as imagens. Use “Enviar um por um”.</p>`
+        : `<button class="btn zap" disabled>Preparando ${lst.length} ${lst.length===1?"imagem":"imagens"}…</button>`;
+      corpo += `<div class="row" style="margin-top:10px"><button class="btn ghost" data-z="um">Enviar um por um</button><button class="btn ghost" data-z="close">Fechar</button></div>`;
+    } else {
+      const fim = at>=lst.length;
+      corpo = fim ? `<p><b>Pronto!</b> ${feitos.size} de ${lst.length} enviados.</p><button class="btn wide" data-z="close">Fechar</button>`
+        : `<button class="btn zap" data-z="env">Enviar ${at+1} de ${lst.length}: pedido ${esc(lst[at].pedido)}</button>
+           <div class="row" style="margin-top:10px"><button class="btn ghost" data-z="pula">Pular este</button><button class="btn ghost" data-z="close">Fechar</button></div>
+           <p class="hint">Depois de enviar no WhatsApp, volte para cá e toque no botão verde para mandar o próximo.</p>`;
+    }
+    $("#sheet").innerHTML = `<h3 style="margin:0 0 4px">Mandar no WhatsApp</h3><div class="hint">${esc(titulo)} · ${lst.length} ${lst.length===1?"agendamento":"agendamentos"}, cada um em uma mensagem</div>${fila}${corpo}`;
   };
   desenha(); $("#modal").classList.add("on");
+  if(podeArquivos) (async()=>{ try{ await document.fonts?.ready; const arr=[]; for(const it of lst) arr.push(await cartaoImagem(it)); cartoes=arr; }catch(e){ erroPrep=true; } if($("#modal").classList.contains("on") && modo==="todos") desenha(); })();
   $("#sheet").onclick = async e => {
     const z=e.target.closest("[data-z]")?.dataset.z; if(!z) return;
     if(z==="close") return closeModal();
+    if(z==="um"){ modo="um"; at=0; feitos=new Set(); fotos=fotos||lst.map(fotosPara); return desenha(); }
     if(z==="pula"){ at++; return desenha(); }
     if(z==="env"){ const i=at; if(await compartilha(lst[i], fotos[i].filter(Boolean))){ feitos.add(i); at=i+1; } desenha(); }
+    if(z==="todos" && cartoes){
+      if(!navigator.canShare({files:cartoes})){ toast("Este aparelho não aceitou as imagens. Use “Enviar um por um”.", 5000); return; }
+      try{ await navigator.share({files:cartoes}); lst.forEach((_,i)=>feitos.add(i)); desenha(); toast("Enviado para o WhatsApp"); }
+      catch(err){ if(!(err && err.name==="AbortError")) toast("Não foi possível compartilhar. Use “Enviar um por um”.", 5000); }
+    }
   };
 }
 document.addEventListener("click", e=>{ const b=e.target.closest("[data-zapdia]"); if(b) zapDia(b.dataset.zapdia); });
