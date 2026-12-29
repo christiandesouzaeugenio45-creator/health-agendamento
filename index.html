@@ -41,6 +41,10 @@ section.view{display:none}section.view.on{display:block}
 .dayhead .when{color:var(--mute);font-size:16px}
 .badge{display:inline-block;font:700 14px "Barlow Condensed",sans-serif;padding:2px 10px;border-radius:99px;background:var(--y);color:var(--yon);white-space:nowrap}
 .btn.zap{width:100%;margin-top:10px;background:#1fa855;color:#fff;border-color:#1fa855}
+.cam.unico .camModo,.cam.unico #camStrip,.cam.unico #camOk{visibility:hidden}
+.sepBtn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 12px;border-radius:8px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:600 15px Barlow,sans-serif;cursor:pointer;margin-top:6px}
+.sepBtn svg{width:22px;height:22px}.sepBtn.ok{border-color:#1fa855;background:#1fa855;color:#fff}
+.sepFoto{width:100%;max-height:50vh;object-fit:contain;border-radius:8px;background:#000;display:block;margin:8px 0}
 .btn.zap.mini{width:auto;margin:0 0 0 auto;min-height:36px;padding:0 12px;font-size:14px}
 .zapFila{display:grid;gap:6px;margin:12px 0;max-height:40vh;overflow:auto}
 .zapFila div{display:flex;justify-content:space-between;gap:8px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;font-size:15px}
@@ -392,6 +396,7 @@ async function removeItem(id){
   if(db){ aplicaLocal("agendamentos","del",id); await grava({table:"agendamentos", kind:"del", id}); await grava({table:"fotos", kind:"del", id}).catch(()=>{}); }
   else { items = items.filter(x=>x.id!==id); lsSave(); try{ localStorage.removeItem(LS+"-foto-"+id); }catch(e){} render(); }
   if(antigo) for(const m of midiasDe(antigo)) await apagaMidia(id, m).catch(()=>{});
+  if(antigo && antigo.sepFoto) await putFoto(SEP(id), "").catch(()=>{});
 }
 async function getFoto(id){
   if(db){ const {data, error} = await db.from("fotos").select("img").eq("id", id).maybeSingle(); if(error) throw error; return data ? (data.img||"") : ""; }
@@ -486,7 +491,7 @@ async function initStore(){
 }
 
 /* ---------- render ---------- */
-function card(it, kind){
+function card(it, kind, sep){
   const late = kind==="late", big = kind==="big" || late;
   const done = it.status==="expedido" && kind!=="hist";
   const obs = obsDe(it.cliente);
@@ -500,6 +505,7 @@ function card(it, kind){
       ${midiasDe(it).length ? `<span class="badge gray fotoChip">${esc(contaMidias(midiasDe(it)))}</span>` : ""}
       ${done ? `<span class="badge gray">Expedido</span>` : ""}</div>
     ${obs ? `<div class="obs"><b>Obs.:</b> ${esc(obs)}</div>` : ""}
+    ${sep && !done ? `<span class="sepBtn ${it.sepFoto?"ok":""}" role="button" tabindex="0" data-sep="${esc(it.id)}" aria-label="Foto do agendamento separado"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>${it.sepFoto?"Separado ✓":"Separado"}</span>` : ""}
   </button>`;
 }
 const byDate = (a,b) => (a.data||"9999").localeCompare(b.data||"9999") || String(a.cliente).localeCompare(String(b.cliente));
@@ -512,14 +518,14 @@ function render(){
   const qtd = arr => { const pl=arr.reduce((s,i)=>s+(Number(i.paletes)||0),0); return `${arr.length} ${arr.length===1?"pedido":"pedidos"} · ${vol(arr)} vol.${pl?` · ${pl} ${palTxt(pl)}`:""}`; };
   const futuros = pend.filter(i=>i.data && i.data>=t).sort(byDate);
   $("#hojeTxt").textContent = `Hoje é ${ddmm(t)} · ${futuros.length+late.length} pendentes`;
-  $("#lateBox").innerHTML = late.length ? `<div class="sec" style="margin-top:0"><h3 style="color:var(--red)">Atrasados</h3><span class="badge red">${esc(qtd(late))}</span><button type="button" class="btn zap mini" data-zapdia="atrasados">Mandar no WhatsApp</button></div><div class="grid" style="margin-bottom:18px">${late.map(i=>card(i,"late")).join("")}</div>` : "";
+  $("#lateBox").innerHTML = late.length ? `<div class="sec" style="margin-top:0"><h3 style="color:var(--red)">Atrasados</h3><span class="badge red">${esc(qtd(late))}</span><button type="button" class="btn zap mini" data-zapdia="atrasados">Mandar no WhatsApp</button></div><div class="grid" style="margin-bottom:18px">${late.map(i=>card(i,"late",true)).join("")}</div>` : "";
   const dias = [...new Set([t, tm].concat(futuros.map(i=>i.data)))].sort();
   $("#diasBox").innerHTML = dias.map((d,n)=>{
     const lst = futuros.filter(i=>i.data===d), isHoje = d===t;
     if(!lst.length && d!==t && d!==tm) return "";
     const vazio = isHoje ? "Nenhum agendamento para hoje." : "Nada agendado para amanhã.";
     return `<div class="sec" ${n===0?'style="margin-top:4px"':""}><h3${isHoje?' style="background:var(--y);color:var(--yon);padding:2px 10px;border-radius:6px"':""}>${esc(nomeDia(d))} · Data agendada para a rota: ${esc(ddmm(d))}</h3><span class="badge ${isHoje?"":"gray"}">${esc(qtd(lst))}</span>${lst.length?`<button type="button" class="btn zap mini" data-zapdia="${esc(d)}">Mandar no WhatsApp</button>`:""}</div>
-      <div class="grid">${lst.length ? lst.map(i=>card(i, isHoje?"big":"")).join("") : `<div class="empty">${vazio}</div>`}</div>`;
+      <div class="grid">${lst.length ? lst.map(i=>card(i, isHoje?"big":"", true)).join("") : `<div class="empty">${vazio}</div>`}</div>`;
   }).join("");
   $("#semDataBox").innerHTML = sem.length ? `<div class="sec"><h3>Sem dia de rota</h3><span class="badge red">${sem.length} ${sem.length===1?"pendente":"pendentes"}</span></div><a class="btn ghost wide" href="#pendentes">Ver na aba Pendentes</a>` : "";
   $("#pendN").hidden = !sem.length; $("#pendN").textContent = sem.length;
@@ -660,6 +666,7 @@ function openDetail(id){
   const done = it.status==="expedido";
   const metas = midiasDe(it);
   $("#sheet").innerHTML = `${metas.length?`<div class="galeria" id="detGal">${metas.map((m,i)=>`<div class="hint" data-gi="${i}">Carregando ${m.tipo==="video"?"vídeo":"foto"}…</div>`).join("")}</div>`:""}
+    ${it.sepFoto?`<div class="hint" style="margin-top:6px"><b>Foto da separação</b> (é a que vai no WhatsApp)</div><div id="detSep" class="hint">Carregando…</div>`:""}
     <div class="ped">${esc(it.pedido)}</div><h3 style="font-size:28px;${ccStyle(it.cliente)}"><span class="cliTag">${esc(it.cliente)}</span></h3>
     ${obsDe(it.cliente) ? `<div class="obs"><b>Obs. do cliente:</b> ${esc(obsDe(it.cliente))}</div>` : ""}
     <dl><dt>Volumes</dt><dd>${esc(it.volumes)}</dd><dt>Paletes</dt><dd>${it.paletes?esc(it.paletes):"—"}</dd><dt>Cidade</dt><dd>${esc(it.cidade||"A informar")}</dd>
@@ -668,12 +675,13 @@ function openDetail(id){
     <button class="btn zap" data-a="zap">Compartilhar no WhatsApp</button>
     <div class="row"><button class="btn danger" data-a="del">Excluir</button><button class="btn ghost" data-a="close">Fechar</button></div>`;
   $("#modal").classList.add("on");
-  const arqs=[]; // fotos prontas para compartilhar (preparadas antes do toque, para o celular aceitar)
+  const arqs=fotosPara(it);
+  if(it.sepFoto) getFoto(SEP(it.id)).then(u=>{ const box=$("#detSep"); if(box && safeUrl(u)) box.replaceWith(Object.assign(new Image(), {src:u, alt:"Foto da separação", className:"sepFoto"})); else if(box) box.textContent="Foto não encontrada."; }).catch(()=>{}); // fotos prontas para compartilhar (preparadas antes do toque, para o celular aceitar)
   metas.forEach((m,i)=>urlMidia(it.id, m).then(u=>{ const box=document.querySelector(`#detGal [data-gi="${i}"]`); if(!box) return;
     if(!safeUrl(u)){ box.textContent = m.tipo==="video" ? "Vídeo não encontrado." : "Foto não encontrada."; return; }
     const el = m.tipo==="video" ? Object.assign(document.createElement("video"), {controls:true, playsInline:true, preload:"metadata"}) : Object.assign(new Image(), {alt:"Foto do palete"});
     el.src=u; box.replaceWith(el);
-    if(m.tipo!=="video") fetch(u).then(r=>r.blob()).then(b=>{ arqs[i]=new File([b], `pedido-${it.pedido}-${i+1}.jpg`, {type:b.type||"image/jpeg"}); }).catch(()=>{}); }).catch(()=>{ const box=document.querySelector(`#detGal [data-gi="${i}"]`); if(box) box.textContent="Não foi possível carregar."; }));
+    }).catch(()=>{ const box=document.querySelector(`#detGal [data-gi="${i}"]`); if(box) box.textContent="Não foi possível carregar."; }));
   $("#sheet").onclick = async e => {
     const a = e.target.closest("[data-a]")?.dataset.a; if(!a) return;
     if(a==="close") return closeModal();
@@ -689,7 +697,7 @@ function openDetail(id){
 function textoZap(it){
   return [`*Pedido ${it.pedido}*`, `Cliente: ${it.cliente}`, `Cidade: ${it.cidade||"A informar"}`,
     `Volumes: ${it.volumes}`, it.paletes?`Paletes: ${it.paletes}`:"", `Data da rota: ${it.data?ddmm(it.data):"A definir"}`,
-    it.local?`Local no barracão: ${it.local}`:"", obsDe(it.cliente)?`Obs.: ${obsDe(it.cliente)}`:""].filter(Boolean).join("\n");
+    it.local?`Local no barracão: ${it.local}`:"", obsDe(it.cliente)?`Obs.: ${obsDe(it.cliente)}`:"", it.sepFoto?"✅ Separado":""].filter(Boolean).join("\n");
 }
 async function compartilha(it, fotos){
   const text=textoZap(it);
@@ -702,8 +710,10 @@ async function compartilha(it, fotos){
   if(fotos.length) toast("Por aqui só dá para mandar o texto. Para mandar as fotos, use o celular.", 5000);
   return true;
 }
+const SEP = id => id+"_sep";
 function fotosPara(it){ // carrega as fotos do agendamento como arquivos, antes do toque
   const lst=[];
+  if(it.sepFoto){ getFoto(SEP(it.id)).then(u=>safeUrl(u)?fetch(u):null).then(r=>r&&r.blob()).then(b=>{ if(b) lst[0]=new File([b], `pedido-${it.pedido}-separado.jpg`, {type:b.type||"image/jpeg"}); }).catch(()=>{}); return lst; }
   midiasDe(it).forEach((m,i)=>{ if(m.tipo==="video") return;
     urlMidia(it.id, m).then(u=>safeUrl(u)?fetch(u):null).then(r=>r&&r.blob()).then(b=>{ if(b) lst[i]=new File([b], `pedido-${it.pedido}-${i+1}.jpg`, {type:b.type||"image/jpeg"}); }).catch(()=>{}); });
   return lst;
@@ -732,10 +742,36 @@ function zapDia(chave){
   };
 }
 document.addEventListener("click", e=>{ const b=e.target.closest("[data-zapdia]"); if(b) zapDia(b.dataset.zapdia); });
+function abreSeparado(id){
+  const it=items.find(x=>x.id===id); if(!it) return;
+  const tirar = () => abreCam(async url=>{
+    try{ await putFoto(SEP(it.id), url); const novo=Object.assign({}, items.find(x=>x.id===id)||it, {sepFoto:true, separadoEm:Date.now(), atualizadoEm:Date.now()}); await saveItem(novo); toast("Foto da separação salva"); abreSeparado(id); }
+    catch(e){ toast(semRede(e)?"Sem internet: a foto não foi salva. Tente de novo.":"Não foi possível salvar a foto."); }
+  });
+  if(!it.sepFoto) return tirar();
+  const arqs=fotosPara(it);
+  $("#sheet").innerHTML = `<div class="ped">${esc(it.pedido)}</div><h3 style="margin:0;${ccStyle(it.cliente)}"><span class="cliTag">${esc(it.cliente)}</span></h3>
+    <div class="hint" style="margin-top:6px">Agendamento separado${it.separadoEm?" em "+esc(new Date(it.separadoEm).toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})):""}</div>
+    <div id="sepBox" class="hint">Carregando foto…</div>
+    <button class="btn zap" data-s="zap">Mandar no WhatsApp</button>
+    <div class="row" style="margin-top:10px"><button class="btn ghost" data-s="outra">Tirar outra foto</button><button class="btn ghost" data-s="fechar">Fechar</button></div>
+    <button class="btn danger wide" style="margin-top:10px" data-s="apaga">Apagar foto da separação</button>`;
+  $("#modal").classList.add("on");
+  getFoto(SEP(it.id)).then(u=>{ const box=$("#sepBox"); if(!box) return; if(!safeUrl(u)){ box.textContent="Foto não encontrada."; return; } box.replaceWith(Object.assign(new Image(), {src:u, alt:"Foto do agendamento separado", className:"sepFoto"})); }).catch(()=>{ const box=$("#sepBox"); if(box) box.textContent="Não foi possível carregar."; });
+  $("#sheet").onclick = async e => {
+    const a=e.target.closest("[data-s]")?.dataset.s; if(!a) return;
+    if(a==="fechar") return closeModal();
+    if(a==="outra"){ closeModal(); return tirar(); }
+    if(a==="zap") return compartilha(it, arqs.filter(Boolean));
+    if(a==="apaga"){ const b=e.target; if(b.dataset.sure!=="1"){ b.dataset.sure="1"; b.textContent="Toque de novo para apagar"; return; }
+      try{ await putFoto(SEP(it.id), ""); await saveItem(Object.assign({}, it, {sepFoto:false, separadoEm:null, atualizadoEm:Date.now()})); toast("Foto da separação apagada"); closeModal(); }catch(err){ toast("Não foi possível apagar."); } }
+  };
+}
 function closeModal(){ $("#modal").classList.remove("on"); }
 $("#modal").addEventListener("click", e=>{ if(e.target.id==="modal") closeModal(); });
 document.addEventListener("keydown", e=>{ if(e.key!=="Escape") return; if(!$("#cam").hidden) fechaCam(); else closeModal(); });
-document.addEventListener("click", e=>{ const c = e.target.closest(".card[data-id]"); if(c) openDetail(c.dataset.id); });
+document.addEventListener("click", e=>{ const sb=e.target.closest("[data-sep]"); if(sb){ e.preventDefault(); return abreSeparado(sb.dataset.sep); } const c = e.target.closest(".card[data-id]"); if(c) openDetail(c.dataset.id); });
+document.addEventListener("keydown", e=>{ const sb=e.target.closest && e.target.closest("[data-sep]"); if(sb && (e.key==="Enter"||e.key===" ")){ e.preventDefault(); e.stopPropagation(); abreSeparado(sb.dataset.sep); } }, true);
 
 /* ---------- formulário ---------- */
 const F = { pedido:$("#fPedido"), cliente:$("#fCliente"), cidade:$("#fCidade"), volumes:$("#fVolumes"), paletes:$("#fPaletes"), data:$("#fData"), local:$("#fLocal") };
@@ -904,12 +940,17 @@ async function ligaMic(){
   return micStream;
 }
 function paraMic(){ if(micStream){ micStream.getTracks().forEach(t=>t.stop()); micStream=null; } }
-async function abreCam(){
+let camUnico=null, camModoAntes="foto";
+async function abreCam(unico){
+  camUnico = typeof unico==="function" ? unico : null;
+  $("#cam").classList.toggle("unico", !!camUnico);
+  if(camUnico){ camModoAntes=camModo; camModo="foto"; }
   $("#cam").hidden=false; document.body.style.overflow="hidden"; camUI(); renderMidias();
   try{ await ligaCam(); if(camModo==="video") ligaMic(); }
   catch(e){ fechaCam(); toast(e && e.name==="NotAllowedError" ? "Permita o uso da câmera para este site nas configurações do navegador, ou use “Galeria ou câmera do celular”." : "Não consegui abrir a câmera aqui. Use “Galeria ou câmera do celular”."); }
 }
-function fechaCam(){ paraGravacao(); paraStream(); paraMic(); $("#camV").srcObject=null; $("#cam").hidden=true; document.body.style.overflow=""; }
+function fechaCam(){ paraGravacao(); paraStream(); paraMic(); $("#camV").srcObject=null; $("#cam").hidden=true; document.body.style.overflow="";
+  if(camUnico){ camUnico=null; camModo=camModoAntes; $("#cam").classList.remove("unico"); } }
 function camUI(){
   document.querySelectorAll(".camModo button").forEach(b=>b.classList.toggle("on", b.dataset.modo===camModo));
   const sh=$("#camShot"), gravando = rec && rec.state==="recording";
@@ -923,7 +964,9 @@ async function tiraFoto(){
   const sc=Math.min(1, 1280/Math.max(v.videoWidth,v.videoHeight)), c=document.createElement("canvas");
   c.width=Math.round(v.videoWidth*sc); c.height=Math.round(v.videoHeight*sc); c.getContext("2d").drawImage(v,0,0,c.width,c.height);
   const cam=$("#cam"); cam.classList.remove("flash"); void cam.offsetWidth; cam.classList.add("flash");
-  const url=await canvasParaFoto(c); c.width=0; addMidia({tipo:"foto", url});
+  const url=await canvasParaFoto(c); c.width=0;
+  if(camUnico){ const f=camUnico; fechaCam(); f(url); return; }
+  addMidia({tipo:"foto", url});
 }
 const tipoVideo = () => { for(const t of ["video/mp4;codecs=avc1,mp4a.40.2","video/mp4","video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/webm"]) if(MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(t)) return t; return ""; };
 let iniciando=false;
