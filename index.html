@@ -40,6 +40,7 @@ section.view{display:none}section.view.on{display:block}
 .dayhead h2{font-size:clamp(30px,6vw,44px)}
 .dayhead .when{color:var(--mute);font-size:16px}
 .badge{display:inline-block;font:700 14px "Barlow Condensed",sans-serif;padding:2px 10px;border-radius:99px;background:var(--y);color:var(--yon);white-space:nowrap}
+.btn.zap{width:100%;margin-top:10px;background:#1fa855;color:#fff;border-color:#1fa855}
 .badge.red{background:var(--red);color:#fff}.badge.gray{background:var(--line);color:var(--ink)}
 .grid{display:grid;gap:12px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 14px;cursor:pointer;text-align:left;font:inherit;color:inherit;width:100%}
@@ -660,22 +661,41 @@ function openDetail(id){
     <dl><dt>Volumes</dt><dd>${esc(it.volumes)}</dd><dt>Paletes</dt><dd>${it.paletes?esc(it.paletes):"—"}</dd><dt>Cidade</dt><dd>${esc(it.cidade||"A informar")}</dd>
     <dt>Data agendada para a rota</dt><dd>${it.data?esc(ddmm(it.data)):"A definir"}</dd><dt>Local</dt><dd>${esc(it.local||"—")}</dd><dt>Situação</dt><dd>${done?"Foi para a rota em "+esc(ddmm(diaRota(it))):"Pendente"}</dd></dl>
     <div class="row"><button class="btn" data-a="exp">${done?"Tirar do histórico (voltar para pendente)":"Foi para a rota"}</button><button class="btn ghost" data-a="edit">Editar</button></div>
+    <button class="btn zap" data-a="zap">Compartilhar no WhatsApp</button>
     <div class="row"><button class="btn danger" data-a="del">Excluir</button><button class="btn ghost" data-a="close">Fechar</button></div>`;
   $("#modal").classList.add("on");
+  const arqs=[]; // fotos prontas para compartilhar (preparadas antes do toque, para o celular aceitar)
   metas.forEach((m,i)=>urlMidia(it.id, m).then(u=>{ const box=document.querySelector(`#detGal [data-gi="${i}"]`); if(!box) return;
     if(!safeUrl(u)){ box.textContent = m.tipo==="video" ? "Vídeo não encontrado." : "Foto não encontrada."; return; }
     const el = m.tipo==="video" ? Object.assign(document.createElement("video"), {controls:true, playsInline:true, preload:"metadata"}) : Object.assign(new Image(), {alt:"Foto do palete"});
-    el.src=u; box.replaceWith(el); }).catch(()=>{ const box=document.querySelector(`#detGal [data-gi="${i}"]`); if(box) box.textContent="Não foi possível carregar."; }));
+    el.src=u; box.replaceWith(el);
+    if(m.tipo!=="video") fetch(u).then(r=>r.blob()).then(b=>{ arqs[i]=new File([b], `pedido-${it.pedido}-${i+1}.jpg`, {type:b.type||"image/jpeg"}); }).catch(()=>{}); }).catch(()=>{ const box=document.querySelector(`#detGal [data-gi="${i}"]`); if(box) box.textContent="Não foi possível carregar."; }));
   $("#sheet").onclick = async e => {
     const a = e.target.closest("[data-a]")?.dataset.a; if(!a) return;
     if(a==="close") return closeModal();
     if(a==="edit"){ closeModal(); startEdit(it); return; }
+    if(a==="zap") return compartilha(it, arqs.filter(Boolean));
     if(a==="exp"){ try{ await saveItem(done ? Object.assign({}, it, {status:"pendente", expedidoEm:null, rotaEm:null}) : foiRota(it)); toast(done?"Voltou para pendente":"Foi para a rota: está no Histórico"); closeModal(); }catch(err){ toast("Não foi possível salvar"); } return; }
     if(a==="del"){
       const b = e.target; if(b.dataset.sure!=="1"){ b.dataset.sure="1"; b.textContent="Toque de novo para excluir"; return; }
       try{ await removeItem(it.id); toast("Agendamento excluído"); closeModal(); }catch(err){ toast("Não foi possível excluir"); }
     }
   };
+}
+function textoZap(it){
+  return [`*Pedido ${it.pedido}*`, `Cliente: ${it.cliente}`, `Cidade: ${it.cidade||"A informar"}`,
+    `Volumes: ${it.volumes}`, it.paletes?`Paletes: ${it.paletes}`:"", `Data da rota: ${it.data?ddmm(it.data):"A definir"}`,
+    it.local?`Local no barracão: ${it.local}`:"", obsDe(it.cliente)?`Obs.: ${obsDe(it.cliente)}`:""].filter(Boolean).join("\n");
+}
+async function compartilha(it, fotos){
+  const text=textoZap(it);
+  if(navigator.share){
+    const comFotos = fotos.length && navigator.canShare && navigator.canShare({files:fotos, text}) ? {files:fotos, text} : null;
+    try{ await navigator.share(comFotos || {text}); if(!comFotos && fotos.length) toast("Este aparelho não enviou as fotos junto, só o texto."); return; }
+    catch(e){ if(e && e.name==="AbortError") return; }
+  }
+  window.open("https://wa.me/?text="+encodeURIComponent(text), "_blank", "noopener");
+  if(fotos.length) toast("Por aqui só dá para mandar o texto. Para mandar as fotos, use o celular.", 5000);
 }
 function closeModal(){ $("#modal").classList.remove("on"); }
 $("#modal").addEventListener("click", e=>{ if(e.target.id==="modal") closeModal(); });
